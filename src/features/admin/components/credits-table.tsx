@@ -1,11 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/features/admin/components/permission-gate';
+import { CreditsGrantDialog } from '@/features/admin/components/credits-grant-dialog';
+import { useAdminMe } from '@/features/admin/hooks/use-admin';
 import type {
     AdminCreditAccountRow,
     AdminCreditsPage,
@@ -21,6 +25,8 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
     const locale = useUrlLocale();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const me = useAdminMe();
+    const [grantOpen, setGrantOpen] = useState(false);
 
     const formatDate = (iso: string): string =>
         new Intl.DateTimeFormat(formatLocaleTag(locale), {
@@ -37,6 +43,13 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
 
     return (
         <section className="space-y-3">
+            <PermissionGate permission="credits.grant">
+                <div className="flex justify-end">
+                    <Button size="sm" onClick={() => setGrantOpen(true)}>
+                        {t('pages.credits.grant.button')}
+                    </Button>
+                </div>
+            </PermissionGate>
             <table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -110,6 +123,13 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                         {t('pages.credits.next')}
                     </Button>
                 </div>
+            ) : null}
+            {grantOpen ? (
+                <CreditsGrantDialog
+                    open
+                    onClose={() => setGrantOpen(false)}
+                    currentUserEmail={me?.email ?? null}
+                />
             ) : null}
         </section>
     );

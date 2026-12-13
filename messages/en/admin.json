@@ -282,6 +282,23 @@
         "available": "Available",
         "lastMovement": "Last movement",
         "resets": "Resets"
+      },
+      "grant": {
+      "button": "Grant credits",
+      "title": "Grant credits",
+      "description": "Add credits to one account. The movement is written to the credit ledger and the audit log.",
+      "consequence": "The credits are spendable as soon as they land, and this screen cannot take them back.",
+      "userLabel": "Account",
+      "userPlaceholder": "Choose an account",
+      "userLoading": "Loading accounts...",
+      "userLoadFailed": "Could not load the accounts. Close and reopen this dialog to retry.",
+      "chooseUser": "Choose an account first.",
+      "amountLabel": "Amount",
+      "amountHint": "Whole credits, at least 1.",
+      "amountInvalid": "Enter a whole number of credits, at least 1.",
+      "confirm": "Grant credits",
+      "success": "Granted {amount} credits. New balance: {balance}.",
+      "successFallback": "Credits granted."
       }
     },
     "subscriptions": {
