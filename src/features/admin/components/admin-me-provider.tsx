@@ -4,8 +4,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
 import { ApiError } from '@/lib/api-error';
-import apiClient from '@/services/api-client';
-import type { ApiResponse } from '@/services/api-client';
+import { adminApiRequest } from '../services/users.admin.service';
 
 import type { AdminMe } from '../types';
 
@@ -30,8 +29,8 @@ export function AdminMeProvider({ value, children }: { value: AdminMe; children:
 
     const refresh = useCallback(async () => {
         try {
-            const response = await apiClient.get<ApiResponse<AdminMe>>('/admin/me');
-            if (response.data?.data) setMe(response.data.data);
+            const next = await adminApiRequest<AdminMe>('/admin/me');
+            if (next) setMe(next);
         } catch {
             // Keep the optimistic value — the backend is authoritative, so
             // a failed refresh simply leaves the bootstrap as-is.

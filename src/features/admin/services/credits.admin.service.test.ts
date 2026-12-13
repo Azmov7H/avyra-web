@@ -37,7 +37,7 @@ describe('creditsAdminService.grant', () => {
 
         expect(result.balance).toBe(125);
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-        expect(url).toBe('/api/v1/admin/credits/grant');
+        expect(url).toBe('/api/admin/credits/grant');
         expect(init.method).toBe('POST');
         expect(init.body).toBe(
             JSON.stringify({ userId: '6b1b38cf6f6800ad11de1c6b', amount: 25, reason: 'goodwill credit' }),

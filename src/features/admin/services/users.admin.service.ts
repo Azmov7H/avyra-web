@@ -62,7 +62,9 @@ export async function adminApiRequestEnvelope<T>(
     init: RequestInit = {},
     stepUpToken?: string | null,
 ): Promise<{ data: T; meta?: UsersPageMeta }> {
-    const response = await fetch(`/api/v1${path}`, {
+    // Same-origin hop (src/app/api/admin/[...path]) instead of the cross-origin
+    // /api/v1 rewrite: the API's CSRF guard rejects the browser's own Referer.
+    const response = await fetch(`/api${path}`, {
         credentials: 'same-origin',
         ...init,
         headers: {

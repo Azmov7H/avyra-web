@@ -3,16 +3,16 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import apiClient from '@/services/api-client';
-import type { ApiResponse } from '@/services/api-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSetStepUpToken } from '../lib/step-up-context';
+import { adminApiRequest } from '../services/users.admin.service';
 
 /**
  * Password prompt for a fresh step-up token (spec §3.3, dialog step 5 and
- * spec §5.1 rule 5). Calls `POST /api/v1/admin/auth/step-up`; on success the
+ * spec §5.1 rule 5). Calls `POST /api/admin/auth/step-up` (the same-origin hop,
+ * because the API's CSRF guard rejects the browser's cross-origin Referer); on success the
  * token goes into the step-up context (memory only) and `onMinted` fires so
  * the parent can unlock the confirm action.
  */
@@ -31,10 +31,11 @@ export function StepUpPrompt({
         setSubmitting(true);
         setError(null);
         try {
-            const response = await apiClient.post<
-                ApiResponse<{ stepUp: true; token: string; expiresAt: string }>
-            >('/admin/auth/step-up', { password });
-            setToken(response.data.data.token);
+            const result = await adminApiRequest<{ stepUp: true; token: string; expiresAt: string }>(
+                '/admin/auth/step-up',
+                { method: 'POST', body: JSON.stringify({ password }) },
+            );
+            setToken(result.token);
             setPassword('');
             onMinted?.();
         } catch {
