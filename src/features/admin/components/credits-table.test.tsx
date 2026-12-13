@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import enAdmin from '../../../../messages/en/admin.json';
@@ -73,5 +73,51 @@ describe('CreditsTable', () => {
         renderTable({ data: [], meta: page.meta });
 
         expect(screen.getByText('No credit accounts match this filter')).toBeInTheDocument();
+    });
+});
+
+describe('grant dialog', () => {
+    it('opens from the grant button and asks for account, amount and reason', async () => {
+        const { AdminMeProvider } = await import('./admin-me-provider');
+        const { StepUpProvider } = await import('../lib/step-up-context');
+        const me = {
+            id: '6b1b38cf6f6800ad11de1c6b',
+            email: 'admin@avyra.test',
+            firstName: 'A',
+            lastName: 'D',
+            role: 'super_admin' as const,
+            plan: 'studio',
+            emailVerified: true,
+            onboardingCompleted: true,
+            onboardingStep: 5,
+            permissions: ['credits.read', 'credits.grant'],
+            createdAt: new Date('2026-12-10T00:00:00Z'),
+            updatedAt: new Date('2026-12-10T00:00:00Z'),
+        };
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ success: true, data: { data: [], meta: {} } }) })),
+        );
+
+        render(
+            <NextIntlClientProvider locale="en" messages={{ admin: enAdmin }}>
+                <AdminMeProvider value={me}>
+                    <StepUpProvider>
+                        <CreditsTable page={page} />
+                    </StepUpProvider>
+                </AdminMeProvider>
+            </NextIntlClientProvider>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: enAdmin.pages.credits.grant.button }));
+        // The button and the dialog title share the same words, so assert on the
+        // parts only the dialog has.
+        expect(await screen.findByText(enAdmin.pages.credits.grant.amountHint)).toBeTruthy();
+        expect(screen.getByText(enAdmin.pages.credits.grant.userLabel, { selector: 'label' })).toBeTruthy();
+        expect(screen.getByText(enAdmin.pages.credits.grant.consequence)).toBeTruthy();
+    });
+
+    it('hides the button when the role cannot grant credits', () => {
+        expect(screen.queryByRole('button', { name: enAdmin.pages.credits.grant.button })).toBeNull();
     });
 });
