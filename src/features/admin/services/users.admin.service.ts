@@ -56,11 +56,12 @@ export interface UsersPage {
     meta: UsersPageMeta;
 }
 
-export async function adminApiRequest<T>(
+/** The whole `{success, data, meta}` body, for paginated reads that need the meta. */
+export async function adminApiRequestEnvelope<T>(
     path: string,
     init: RequestInit = {},
     stepUpToken?: string | null,
-): Promise<T> {
+): Promise<{ data: T; meta?: UsersPageMeta }> {
     const response = await fetch(`/api/v1${path}`, {
         credentials: 'same-origin',
         ...init,
@@ -80,7 +81,17 @@ export async function adminApiRequest<T>(
         );
         throw error;
     }
-    return (body?.data ?? (null as unknown as T));
+    return (body ?? { data: null as unknown as T });
+}
+
+/** `data` unwrapped — what a caller that only wants the rows needs. */
+export async function adminApiRequest<T>(
+    path: string,
+    init: RequestInit = {},
+    stepUpToken?: string | null,
+): Promise<T> {
+    const body = await adminApiRequestEnvelope<T>(path, init, stepUpToken);
+    return (body?.data ?? null) as T;
 }
 
 export const usersAdminService = {
@@ -91,7 +102,14 @@ export const usersAdminService = {
             if (value !== undefined && value !== '') params.set(key, String(value));
         }
         const suffix = params.toString() ? `?${params.toString()}` : '';
-        return adminApiRequest<UsersPage>(`/admin/users${suffix}`);
+        // The envelope, not the unwrapped rows: this call is paginated and the
+        // meta is part of what it promises. Reading `.data` off an already
+        // unwrapped array is what broke the credit grant picker.
+        const body = await adminApiRequestEnvelope<AdminUserRow[]>(`/admin/users${suffix}`);
+        return {
+            data: body.data ?? [],
+            meta: body.meta ?? { page: 1, limit: 0, total: body.data?.length ?? 0, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+        };
     },
 
     /** `GET /admin/users/:id` — spec §4.2 detail. */

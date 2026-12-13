@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -38,7 +39,8 @@ export function CreditsGrantDialog({
     // Mounted only while the dialog is open, so the first load is in flight
     // from the start rather than flipped on inside the effect.
     const [loading, setLoading] = useState(true);
-    const [loadFailed, setLoadFailed] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [attempt, setAttempt] = useState(0);
     const [userId, setUserId] = useState('');
     const [amount, setAmount] = useState('');
 
@@ -50,9 +52,10 @@ export function CreditsGrantDialog({
                 if (cancelled) return;
                 setUsers(page.data.filter((row) => row.email !== currentUserEmail));
             })
-            .catch(() => {
+            .catch((error: unknown) => {
                 if (cancelled) return;
-                setLoadFailed(true);
+                // The server's own words, not a guess about why it answered.
+                setLoadError(error instanceof Error && error.message ? error.message : t('pages.credits.grant.userLoadFailed'));
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -60,7 +63,7 @@ export function CreditsGrantDialog({
         return () => {
             cancelled = true;
         };
-    }, [currentUserEmail]);
+    }, [currentUserEmail, attempt, t]);
 
     const parsed = Number(amount);
     const amountValid = amount.trim() !== '' && isValidGrantAmount(parsed);
@@ -98,7 +101,7 @@ export function CreditsGrantDialog({
                 <Label htmlFor="credit-grant-user" className="text-sm text-muted-foreground">
                     {t('pages.credits.grant.userLabel')}
                 </Label>
-                <Select value={userId} onValueChange={setUserId} disabled={loading || loadFailed}>
+                <Select value={userId} onValueChange={setUserId} disabled={loading || Boolean(loadError)}>
                     <SelectTrigger id="credit-grant-user" className="w-full">
                         <SelectValue placeholder={t('pages.credits.grant.userPlaceholder')} />
                     </SelectTrigger>
@@ -113,8 +116,22 @@ export function CreditsGrantDialog({
                 {loading ? (
                     <p className="text-xs text-muted-foreground">{t('pages.credits.grant.userLoading')}</p>
                 ) : null}
-                {loadFailed ? (
-                    <p className="text-xs text-destructive">{t('pages.credits.grant.userLoadFailed')}</p>
+                {loadError ? (
+                    <div className="flex items-start gap-2">
+                        <p className="text-xs text-destructive">{loadError}</p>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                                setLoadError(null);
+                                setLoading(true);
+                                setAttempt((n) => n + 1);
+                            }}
+                        >
+                            {t('pages.credits.grant.retry')}
+                        </Button>
+                    </div>
                 ) : null}
             </div>
             <div className="space-y-1.5">
