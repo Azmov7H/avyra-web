@@ -23,6 +23,7 @@ export function AdminWriteDialog({
     consequence,
     submitLabel,
     successLabel,
+    successMessage,
     valid = true,
     invalidMessage,
     call,
@@ -35,6 +36,8 @@ export function AdminWriteDialog({
     consequence: string;
     submitLabel: string;
     successLabel: string;
+    /** Toast text built from the answer, when the call returns something worth showing. */
+    successMessage?: (result: unknown) => string;
     valid?: boolean;
     invalidMessage?: string;
     call: (args: { reason: string; key: string; token: string | null }) => Promise<unknown>;
@@ -61,8 +64,8 @@ export function AdminWriteDialog({
         setSubmitting(true);
         setError(null);
         try {
-            await call({ reason: trimmed, key, token: token ?? null });
-            toast.success(successLabel);
+            const result = await call({ reason: trimmed, key, token: token ?? null });
+            toast.success(successMessage ? successMessage(result) : successLabel);
             onClose();
             void router.refresh();
         } catch (err) {

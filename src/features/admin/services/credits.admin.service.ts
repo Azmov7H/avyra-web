@@ -1,3 +1,4 @@
+import { adminApiRequest } from './users.admin.service';
 import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
 
 /**
@@ -35,3 +36,48 @@ export const EMPTY_CREDITS_PAGE: AdminCreditsPage = {
     data: [],
     meta: { page: 1, limit: 50, total: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false },
 };
+
+/**
+ * `POST /admin/credits/grant` (c0c-bake `credit.admin.service.ts` §6.4).
+ *
+ * Needs a step-up token and an `Idempotency-Key`, like the other admin writes.
+ * The endpoint refuses a grant to the caller's own account, refuses any
+ * `expiresAt` (expiry rows are not implemented in the MVP) and caps the amount
+ * at `credits.adminGrantMax`. The answer carries the balance after the
+ * movement, so the caller can show it instead of refetching to guess.
+ */
+export interface CreditGrantResult {
+    userId: string;
+    amount: number;
+    balance: number;
+    held: number;
+    transactionId: string;
+    auditId: string;
+    priceVersion: string;
+    recorded?: boolean;
+}
+
+export interface CreditGrantBody {
+    userId: string;
+    amount: number;
+    reason: string;
+}
+
+export const creditsAdminService = {
+    grant(body: CreditGrantBody, key: string, token?: string | null): Promise<CreditGrantResult> {
+        return adminApiRequest<CreditGrantResult>(
+            '/admin/credits/grant',
+            {
+                method: 'POST',
+                body: JSON.stringify(body),
+                headers: { 'Idempotency-Key': key },
+            },
+            token,
+        );
+    },
+};
+
+/** Grant amount the endpoint accepts: a whole number of credits, at least 1. */
+export function isValidGrantAmount(value: number): boolean {
+    return Number.isInteger(value) && value >= 1;
+}
