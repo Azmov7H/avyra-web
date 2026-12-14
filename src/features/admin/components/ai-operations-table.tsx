@@ -11,6 +11,7 @@ import type {
     AdminAiOperationRow,
     AdminAiOperationsPage,
 } from '@/features/admin/services/ai-operations.admin.service';
+import { TableScroll } from './table-scroll';
 
 /**
  * Read-only AI operations table. The error code sits under the status so a
@@ -40,7 +41,7 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.when')}</th>
@@ -102,7 +103,7 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

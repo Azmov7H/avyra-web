@@ -11,6 +11,7 @@ import type {
     AdminSubscriptionRow,
     AdminSubscriptionsPage,
 } from '@/features/admin/services/subscriptions.admin.service';
+import { TableScroll } from './table-scroll';
 
 /**
  * Read-only subscriptions table. "Cancels at period end" is called out next to
@@ -39,7 +40,7 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.account')}</th>
@@ -84,7 +85,7 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

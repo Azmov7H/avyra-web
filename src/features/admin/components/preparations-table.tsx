@@ -11,6 +11,7 @@ import type {
     AdminPreparationRow,
     AdminPreparationsPage,
 } from '@/features/admin/services/preparations.admin.service';
+import { TableScroll } from './table-scroll';
 
 /**
  * Read-only preparation runs table. Each row shows the project, the run status,
@@ -40,7 +41,7 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.project')}</th>
@@ -100,7 +101,7 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

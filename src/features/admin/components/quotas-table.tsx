@@ -11,6 +11,7 @@ import { PermissionGate } from '@/features/admin/components/permission-gate';
 import { QuotaAdjustDialog, QuotaResetDialog } from '@/features/admin/components/quota-action-dialogs';
 import { StatusBadge } from '@/features/admin/components/status-badge';
 import type { AdminPageMeta, AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
+import { TableScroll } from './table-scroll';
 
 /** Share of the limit already used, 0 to 100. A zero limit reads as full. */
 export function quotaPercent(used: number, limit: number): number {
@@ -49,7 +50,7 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {(['user', 'plan', 'feature', 'month', 'usage', 'remaining', 'resetAt'] as const).map((key) => (
@@ -117,7 +118,7 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                         })
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {meta.totalPages > 1 ? (
                 <div className="flex items-center justify-between text-sm">
                     <Button size="sm" variant="outline" disabled={!meta.hasPrevPage} onClick={() => goTo(meta.page - 1)}>
