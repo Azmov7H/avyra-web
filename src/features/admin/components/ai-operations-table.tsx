@@ -47,10 +47,10 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
                         <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.when')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.operation')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.status')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.provider')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.latency')}</th>
+                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.aiOperations.columns.provider')}</th>
+                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.aiOperations.columns.latency')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.credits')}</th>
-                        <th className="py-2 text-start">{t('pages.aiOperations.columns.tokens')}</th>
+                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.aiOperations.columns.tokens')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -67,8 +67,8 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
                                     {formatDate(row.createdAt)}
                                 </td>
                                 <td className="py-2 pe-3">
-                                    <div className="font-medium">{row.operation}</div>
-                                    <div className="text-xs text-muted-foreground">
+                                    <div className="break-all font-medium">{row.operation}</div>
+                                    <div className="break-all text-xs text-muted-foreground">
                                         {row.source}
                                         {row.projectId ? ` · ${row.projectId}` : ''}
                                     </div>
@@ -82,19 +82,19 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
                                         </div>
                                     ) : null}
                                 </td>
-                                <td className="py-2 pe-3 text-xs">
+                                <td className="hidden py-2 pe-3 text-xs sm:table-cell">
                                     <div>{row.provider}</div>
                                     {row.model ? (
                                         <div className="text-muted-foreground">{row.model}</div>
                                     ) : null}
                                 </td>
-                                <td className="py-2 pe-3 text-xs">
+                                <td className="hidden py-2 pe-3 text-xs sm:table-cell">
                                     {row.latencyMs === null ? '-' : `${row.latencyMs}ms`}
                                 </td>
                                 <td className="py-2 pe-3 text-xs">
                                     {row.settledCredits ?? row.estimatedCredits ?? '-'}
                                 </td>
-                                <td className="py-2 text-xs text-muted-foreground">
+                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
                                     {row.totalTokens === null
                                         ? '-'
                                         : `${row.totalTokens} (${row.inputTokens ?? 0}/${row.outputTokens ?? 0})`}
