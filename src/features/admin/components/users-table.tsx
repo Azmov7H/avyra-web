@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { MoreHorizontal, User as UserIcon } from 'lucide-react';
+import { User as UserIcon } from 'lucide-react';
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
 import { toast } from '@/lib/toast';
@@ -12,7 +12,6 @@ import { hasAdminPermission } from '@/features/admin/lib/permissions';
 import { useStepUpToken } from '@/features/admin/lib/step-up-context';
 import { useMutationForbiddenToast } from '@/features/admin/components/admin-me-provider';
 import { usersAdminService } from '@/features/admin/services/users.admin.service';
-import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/features/admin/components/status-badge';
 import { Money } from '@/features/admin/components/money';
 import type { AdminUserRow } from '@/features/admin/services/users.admin.service';
@@ -21,13 +20,8 @@ import { UserDeleteDialog } from './user-delete-dialog';
 import { UserRoleDialog } from './user-role-dialog';
 import { UserRevokeSessionsDialog } from './user-revoke-sessions-dialog';
 import { UserSuspendDialog, UserRestoreDialog } from './user-suspension-dialogs';
-import { TableScroll } from './table-scroll';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { AdminTable, type AdminTableColumn } from './admin-table';
+import { RowMenu } from './row-menu';
 
 /**
  * Users list (spec §4.2): the table — user (name + email), role, plan,
@@ -55,17 +49,19 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
             day: 'numeric',
         }).format(new Date(iso));
 
-    // Literal catalog keys (i18n usage gate) — one per column.
-    const columnLabels: Record<string, string> = {
-        user: t('pages.users.columns.user'),
-        role: t('pages.users.columns.role'),
-        plan: t('pages.users.columns.plan'),
-        subscription: t('pages.users.columns.subscription'),
-        credits: t('pages.users.columns.credits'),
-        status: t('pages.users.columns.status'),
-        created: t('pages.users.columns.created'),
-        actions: t('pages.users.columns.actions'),
-    };
+    // Literal catalog keys (i18n usage gate) — one per column. Phone width keeps
+    // who, role, balance, state and the actions; the rest is one tap away on the
+    // detail page.
+    const columns: AdminTableColumn[] = [
+        { key: 'user', label: t('pages.users.columns.user'), className: 'pe-3 w-full max-w-0' },
+        { key: 'role', label: t('pages.users.columns.role'), className: 'pe-3 whitespace-nowrap' },
+        { key: 'plan', label: t('pages.users.columns.plan'), tier: 'sm', className: 'pe-3 whitespace-nowrap' },
+        { key: 'subscription', label: t('pages.users.columns.subscription'), tier: 'md', className: 'pe-3 whitespace-nowrap' },
+        { key: 'credits', label: t('pages.users.columns.credits'), className: 'pe-3 whitespace-nowrap' },
+        { key: 'status', label: t('pages.users.columns.status'), tier: 'sm', className: 'pe-3 whitespace-nowrap' },
+        { key: 'created', label: t('pages.users.columns.created'), tier: 'md', className: 'pe-3 whitespace-nowrap' },
+        { key: 'actions', label: t('pages.users.columns.actions'), className: 'pe-3 whitespace-nowrap' },
+    ];
 
     const run = async (label: string, run: () => Promise<unknown>) => {
         try {
@@ -85,35 +81,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
 
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {(
-                            [
-                                ['user', ''],
-                                ['role', ''],
-                                // Phone width keeps who, role, balance, state and the
-                                // actions; the rest is one tap away on the detail page.
-                                ['plan', 'hidden sm:table-cell'],
-                                ['subscription', 'hidden md:table-cell'],
-                                ['credits', ''],
-                                ['status', 'hidden sm:table-cell'],
-                                ['created', 'hidden md:table-cell'],
-                                ['actions', ''],
-                            ] as const
-                        ).map(([key, width]) => (
-                            <th
-                                key={key}
-                                className={`py-2 pe-3 ${width} ${
-                                    key === 'user' ? 'w-full max-w-0' : 'whitespace-nowrap'
-                                }`}
-                            >
-                                {columnLabels[key]}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {users.length === 0 ? (
                         <tr>
                             <td colSpan={8} className="py-8 text-center text-muted-foreground">
@@ -162,54 +130,57 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                                 </td>
                                 <td className="hidden py-2 pe-3 md:table-cell">{formatTime(user.createdAt)}</td>
                                 <td className="whitespace-nowrap py-2">
-                                    {/* One menu per row: five buttons could not fit a
-                                        phone width, and the row still needs all five. */}
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="sm" aria-label={t('pages.users.columns.actions')}>
-                                                <MoreHorizontal className="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onSelect={() => void router.push(`/admin/users/${user.id}`)}>
-                                                {t('pages.users.actions.view')}
-                                            </DropdownMenuItem>
-                                            {canSuspend && !user.suspended ? (
-                                                <DropdownMenuItem onSelect={() => setSuspendTarget(user)}>
-                                                    {t('pages.users.actions.suspend')}
-                                                </DropdownMenuItem>
-                                            ) : null}
-                                            {canRestore && user.suspended ? (
-                                                <DropdownMenuItem onSelect={() => setRestoreTarget(user)}>
-                                                    {t('pages.users.actions.restore')}
-                                                </DropdownMenuItem>
-                                            ) : null}
-                                            {canRevoke ? (
-                                                <DropdownMenuItem onSelect={() => setRevokeTarget(user)}>
-                                                    {t('pages.users.actions.revokeSessions')}
-                                                </DropdownMenuItem>
-                                            ) : null}
-                                            {canRole ? (
-                                                <DropdownMenuItem onSelect={() => setRoleTarget(user)}>
-                                                    {t('pages.users.actions.changeRole')}
-                                                </DropdownMenuItem>
-                                            ) : null}
-                                            {canDelete ? (
-                                                <DropdownMenuItem
-                                                    className="text-destructive"
-                                                    onSelect={() => setDeleteTarget(user)}
-                                                >
-                                                    {t('pages.users.actions.delete')}
-                                                </DropdownMenuItem>
-                                            ) : null}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    <RowMenu
+                                        label={t('pages.users.columns.actions')}
+                                        items={[
+                                            {
+                                                key: 'view',
+                                                label: t('pages.users.actions.view'),
+                                                onSelect: () => void router.push(`/admin/users/${user.id}`),
+                                            },
+                                            ...(canSuspend && !user.suspended
+                                                ? [{
+                                                      key: 'suspend',
+                                                      label: t('pages.users.actions.suspend'),
+                                                      onSelect: () => setSuspendTarget(user),
+                                                  }]
+                                                : []),
+                                            ...(canRestore && user.suspended
+                                                ? [{
+                                                      key: 'restore',
+                                                      label: t('pages.users.actions.restore'),
+                                                      onSelect: () => setRestoreTarget(user),
+                                                  }]
+                                                : []),
+                                            ...(canRevoke
+                                                ? [{
+                                                      key: 'revoke',
+                                                      label: t('pages.users.actions.revokeSessions'),
+                                                      onSelect: () => setRevokeTarget(user),
+                                                  }]
+                                                : []),
+                                            ...(canRole
+                                                ? [{
+                                                      key: 'role',
+                                                      label: t('pages.users.actions.changeRole'),
+                                                      onSelect: () => setRoleTarget(user),
+                                                  }]
+                                                : []),
+                                            ...(canDelete
+                                                ? [{
+                                                      key: 'delete',
+                                                      label: t('pages.users.actions.delete'),
+                                                      onSelect: () => setDeleteTarget(user),
+                                                      destructive: true,
+                                                  }]
+                                                : []),
+                                        ]}
+                                    />
                                 </td>
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
 
             {suspendTarget ? (
                 <UserSuspendDialog

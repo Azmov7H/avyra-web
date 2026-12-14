@@ -11,7 +11,7 @@ import type {
     AdminPreparationRow,
     AdminPreparationsPage,
 } from '@/features/admin/services/preparations.admin.service';
-import { TableScroll } from './table-scroll';
+import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /**
  * Read-only preparation runs table. Each row shows the project, the run status,
@@ -39,19 +39,17 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
         void router.push(`?${params.toString()}`);
     };
 
+    const columns: AdminTableColumn[] = [
+        { key: 'project', label: t('pages.preparations.columns.project') },
+        { key: 'status', label: t('pages.preparations.columns.status') },
+        { key: 'resources', label: t('pages.preparations.columns.resources') },
+        { key: 'error', label: t('pages.preparations.columns.error'), tier: 'sm' },
+        { key: 'updated', label: t('pages.preparations.columns.updated'), tier: 'sm', className: '' },
+    ];
+
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.project')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.status')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.resources')}</th>
-                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.preparations.columns.error')}</th>
-                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.preparations.columns.updated')}</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {page.data.length === 0 ? (
                         <tr>
                             <td colSpan={5} className="py-6 text-center text-muted-foreground">
@@ -100,8 +98,7 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

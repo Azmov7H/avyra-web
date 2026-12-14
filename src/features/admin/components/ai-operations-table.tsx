@@ -11,7 +11,7 @@ import type {
     AdminAiOperationRow,
     AdminAiOperationsPage,
 } from '@/features/admin/services/ai-operations.admin.service';
-import { TableScroll } from './table-scroll';
+import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /**
  * Read-only AI operations table. The error code sits under the status so a
@@ -39,21 +39,19 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
         void router.push(`?${params.toString()}`);
     };
 
+    const columns: AdminTableColumn[] = [
+        { key: 'when', label: t('pages.aiOperations.columns.when') },
+        { key: 'operation', label: t('pages.aiOperations.columns.operation') },
+        { key: 'status', label: t('pages.aiOperations.columns.status') },
+        { key: 'provider', label: t('pages.aiOperations.columns.provider'), tier: 'sm' },
+        { key: 'latency', label: t('pages.aiOperations.columns.latency'), tier: 'sm' },
+        { key: 'credits', label: t('pages.aiOperations.columns.credits') },
+        { key: 'tokens', label: t('pages.aiOperations.columns.tokens'), tier: 'sm', className: '' },
+    ];
+
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.when')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.operation')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.status')}</th>
-                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.aiOperations.columns.provider')}</th>
-                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.aiOperations.columns.latency')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.aiOperations.columns.credits')}</th>
-                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.aiOperations.columns.tokens')}</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {page.data.length === 0 ? (
                         <tr>
                             <td colSpan={7} className="py-6 text-center text-muted-foreground">
@@ -102,8 +100,7 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button
