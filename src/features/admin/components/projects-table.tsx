@@ -45,8 +45,12 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
                         <th className="py-2 pe-3 text-start">{t('pages.projects.columns.owner')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.projects.columns.platform')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.projects.columns.status')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.projects.columns.assets')}</th>
-                        <th className="py-2 text-start">{t('pages.projects.columns.created')}</th>
+                        <th className="hidden py-2 pe-3 text-start sm:table-cell">
+                            {t('pages.projects.columns.assets')}
+                        </th>
+                        <th className="hidden py-2 text-start sm:table-cell">
+                            {t('pages.projects.columns.created')}
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -60,9 +64,9 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
                         page.data.map((row: AdminProjectRow) => (
                             <tr key={row.id} className="border-b align-top">
                                 <td className="py-2 pe-3">
-                                    <div className="font-medium">{row.title || row.id}</div>
+                                    <div className="break-all font-medium">{row.title || row.id}</div>
                                     {row.title ? (
-                                        <div className="text-xs text-muted-foreground">{row.id}</div>
+                                        <div className="break-all text-xs text-muted-foreground">{row.id}</div>
                                     ) : null}
                                     {row.isDeleted ? (
                                         <div className="text-xs text-destructive">
@@ -72,7 +76,7 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
                                 </td>
                                 <td className="py-2 pe-3 text-xs">
                                     {row.owner ? (
-                                        row.owner.email
+                                        <span className="break-all">{row.owner.email}</span>
                                     ) : (
                                         <span className="text-muted-foreground">
                                             {t('pages.projects.unknownOwner')}
@@ -83,7 +87,7 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
                                 <td className="py-2 pe-3">
                                     <StatusBadge status={row.status} />
                                 </td>
-                                <td className="py-2 pe-3 text-xs text-muted-foreground">
+                                <td className="hidden py-2 pe-3 text-xs text-muted-foreground sm:table-cell">
                                     {t('pages.projects.counts', {
                                         assets: row.counts.assets,
                                         scripts: row.counts.scripts,
@@ -91,7 +95,7 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
                                         thumbnails: row.counts.thumbnails,
                                     })}
                                 </td>
-                                <td className="py-2 text-xs text-muted-foreground">
+                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
                                     {formatDate(row.createdAt)}
                                 </td>
                             </tr>
