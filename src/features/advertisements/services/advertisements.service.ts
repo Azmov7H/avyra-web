@@ -221,8 +221,12 @@ export const advertisementsService = {
                 headers: { 'Idempotency-Key': idempotencyKey('ads-animation') },
                 // The composition runs inside the request and the server allows 300s. The 30s
                 // default aborted the call while the server was still working, so the user got a
-                // dead button and a draft with nothing in it.
-                timeout: 300_000,
+                // dead button and a draft with nothing in it. The client deadline must sit ABOVE
+                // the server's maxDuration, not on it: a 300s client deadline on a 300s function
+                // guarantees "signal timed out" on a request that succeeded at 299s, and hides
+                // whatever the server had to say. The margin lets the server's own answer (or its
+                // own 504) arrive first.
+                timeout: 330_000,
             }
         );
         const generated = unwrap(
