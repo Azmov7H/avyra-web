@@ -47,7 +47,7 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
                         <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.plan')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.status')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.periodEnd')}</th>
-                        <th className="py-2 text-start">{t('pages.subscriptions.columns.billing')}</th>
+                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.subscriptions.columns.billing')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,8 +61,8 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
                         page.data.map((row: AdminSubscriptionRow) => (
                             <tr key={row.id} className="border-b align-top">
                                 <td className="py-2 pe-3">
-                                    <div>{row.userEmail}</div>
-                                    <div className="text-xs text-muted-foreground">{row.userId}</div>
+                                    <div className="break-all">{row.userEmail}</div>
+                                    <div className="break-all text-xs text-muted-foreground">{row.userId}</div>
                                 </td>
                                 <td className="py-2 pe-3">{row.plan}</td>
                                 <td className="py-2 pe-3">
@@ -76,7 +76,7 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
                                         </div>
                                     ) : null}
                                 </td>
-                                <td className="py-2 text-xs text-muted-foreground">
+                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
                                     {row.managedByStripe
                                         ? t('pages.subscriptions.managedByStripe')
                                         : t('pages.subscriptions.notManagedByStripe')}
