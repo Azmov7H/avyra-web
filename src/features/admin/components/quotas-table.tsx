@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { MoreHorizontal } from 'lucide-react';
 
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
@@ -12,6 +13,12 @@ import { QuotaAdjustDialog, QuotaResetDialog } from '@/features/admin/components
 import { StatusBadge } from '@/features/admin/components/status-badge';
 import type { AdminPageMeta, AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
 import { TableScroll } from './table-scroll';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 /** Share of the limit already used, 0 to 100. A zero limit reads as full. */
 export function quotaPercent(used: number, limit: number): number {
@@ -95,7 +102,7 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                     <td className="py-2 pe-3">
                                         <div className="flex items-center gap-2">
                                             <div
-                                                className="h-2 w-24 overflow-hidden rounded bg-muted"
+                                                className="h-2 w-16 shrink-0 overflow-hidden rounded bg-muted sm:w-24"
                                                 role="progressbar"
                                                 aria-valuemin={0}
                                                 aria-valuemax={100}
@@ -106,7 +113,7 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                                     style={{ width: `${percent}%` }}
                                                 />
                                             </div>
-                                            <span className="tabular-nums">
+                                            <span className="whitespace-nowrap tabular-nums">
                                                 {row.used} / {row.limit}
                                             </span>
                                             {row.exhausted ? (
@@ -116,16 +123,24 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                     </td>
                                     <td className="hidden py-2 pe-3 tabular-nums sm:table-cell">{row.remaining}</td>
                                     <td className="hidden py-2 pe-3 md:table-cell">{formatDate(row.resetAt)}</td>
-                                    <td className="py-2">
+                                    <td className="whitespace-nowrap py-2">
                                         <PermissionGate permission="quotas.write">
-                                            <div className="flex gap-1">
-                                                <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'reset', row })}>
-                                                    {t('pages.actions.quotaReset.button')}
-                                                </Button>
-                                                <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'adjust', row })}>
-                                                    {t('pages.actions.quotaAdjust.button')}
-                                                </Button>
-                                            </div>
+                                            {/* One menu per row so the table fits a phone. */}
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" size="sm" aria-label={t('pages.users.columns.actions')}>
+                                                        <MoreHorizontal className="h-4 w-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuItem onSelect={() => setAction({ kind: 'reset', row })}>
+                                                        {t('pages.actions.quotaReset.button')}
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem onSelect={() => setAction({ kind: 'adjust', row })}>
+                                                        {t('pages.actions.quotaAdjust.button')}
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </PermissionGate>
                                     </td>
                                 </tr>
