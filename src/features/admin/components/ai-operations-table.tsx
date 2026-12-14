@@ -51,55 +51,50 @@ export function AiOperationsTable({ page }: { page: AdminAiOperationsPage }) {
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {page.data.length === 0 ? (
-                        <tr>
-                            <td colSpan={7} className="py-6 text-center text-muted-foreground">
-                                {t('pages.aiOperations.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        page.data.map((row: AdminAiOperationRow) => (
-                            <tr key={`${row.source}-${row.id}`} className="border-b align-top">
-                                <td className="py-2 pe-3 text-xs text-muted-foreground">
-                                    {formatDate(row.createdAt)}
-                                </td>
-                                <td className="py-2 pe-3">
-                                    <div className="break-all font-medium">{row.operation}</div>
-                                    <div className="break-all text-xs text-muted-foreground">
-                                        {row.source}
-                                        {row.projectId ? ` · ${row.projectId}` : ''}
-                                    </div>
-                                </td>
-                                <td className="py-2 pe-3">
-                                    <StatusBadge status={row.status} />
-                                    {row.errorCode ? (
-                                        <div className="text-xs text-destructive">
-                                            {row.errorCode}
-                                            {row.errorMessage ? `: ${row.errorMessage}` : ''}
-                                        </div>
-                                    ) : null}
-                                </td>
-                                <td className="hidden py-2 pe-3 text-xs sm:table-cell">
-                                    <div>{row.provider}</div>
-                                    {row.model ? (
-                                        <div className="text-muted-foreground">{row.model}</div>
-                                    ) : null}
-                                </td>
-                                <td className="hidden py-2 pe-3 text-xs sm:table-cell">
-                                    {row.latencyMs === null ? '-' : `${row.latencyMs}ms`}
-                                </td>
-                                <td className="py-2 pe-3 text-xs">
-                                    {row.settledCredits ?? row.estimatedCredits ?? '-'}
-                                </td>
-                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
-                                    {row.totalTokens === null
-                                        ? '-'
-                                        : `${row.totalTokens} (${row.inputTokens ?? 0}/${row.outputTokens ?? 0})`}
-                                </td>
-                            </tr>
-                        ))
-                    )}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.aiOperations.empty')}
+            >
+                {page.data.map((row: AdminAiOperationRow) => (
+                    <tr key={`${row.source}-${row.id}`} className="border-b align-top">
+                        <td className="py-2 pe-3 text-xs text-muted-foreground">
+                            {formatDate(row.createdAt)}
+                        </td>
+                        <td className="py-2 pe-3">
+                            <div className="break-all font-medium">{row.operation}</div>
+                            <div className="break-all text-xs text-muted-foreground">
+                                {row.source}
+                                {row.projectId ? ` · ${row.projectId}` : ''}
+                            </div>
+                        </td>
+                        <td className="py-2 pe-3">
+                            <StatusBadge status={row.status} />
+                            {row.errorCode ? (
+                                <div className="text-xs text-destructive">
+                                    {row.errorCode}
+                                    {row.errorMessage ? `: ${row.errorMessage}` : ''}
+                                </div>
+                            ) : null}
+                        </td>
+                        <td className="hidden py-2 pe-3 text-xs sm:table-cell">
+                            <div>{row.provider}</div>
+                            {row.model ? (
+                                <div className="text-muted-foreground">{row.model}</div>
+                            ) : null}
+                        </td>
+                        <td className="hidden py-2 pe-3 text-xs sm:table-cell">
+                            {row.latencyMs === null ? '-' : `${row.latencyMs}ms`}
+                        </td>
+                        <td className="py-2 pe-3 text-xs">
+                            {row.settledCredits ?? row.estimatedCredits ?? '-'}
+                        </td>
+                        <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
+                            {row.totalTokens === null
+                                ? '-'
+                                : `${row.totalTokens} (${row.inputTokens ?? 0}/${row.outputTokens ?? 0})`}
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">

@@ -48,40 +48,35 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {page.data.length === 0 ? (
-                        <tr>
-                            <td colSpan={5} className="py-6 text-center text-muted-foreground">
-                                {t('pages.subscriptions.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        page.data.map((row: AdminSubscriptionRow) => (
-                            <tr key={row.id} className="border-b align-top">
-                                <td className="py-2 pe-3">
-                                    <div className="break-all">{row.userEmail}</div>
-                                    <div className="break-all text-xs text-muted-foreground">{row.userId}</div>
-                                </td>
-                                <td className="py-2 pe-3">{row.plan}</td>
-                                <td className="py-2 pe-3">
-                                    <StatusBadge status={row.status} />
-                                </td>
-                                <td className="py-2 pe-3 text-xs">
-                                    {formatDate(row.currentPeriodEnd)}
-                                    {row.cancelAtPeriodEnd ? (
-                                        <div className="text-xs text-muted-foreground">
-                                            {t('pages.subscriptions.cancelsAtPeriodEnd')}
-                                        </div>
-                                    ) : null}
-                                </td>
-                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
-                                    {row.managedByStripe
-                                        ? t('pages.subscriptions.managedByStripe')
-                                        : t('pages.subscriptions.notManagedByStripe')}
-                                </td>
-                            </tr>
-                        ))
-                    )}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.subscriptions.empty')}
+            >
+                {page.data.map((row: AdminSubscriptionRow) => (
+                    <tr key={row.id} className="border-b align-top">
+                        <td className="py-2 pe-3">
+                            <div className="break-all">{row.userEmail}</div>
+                            <div className="break-all text-xs text-muted-foreground">{row.userId}</div>
+                        </td>
+                        <td className="py-2 pe-3">{row.plan}</td>
+                        <td className="py-2 pe-3">
+                            <StatusBadge status={row.status} />
+                        </td>
+                        <td className="py-2 pe-3 text-xs">
+                            {formatDate(row.currentPeriodEnd)}
+                            {row.cancelAtPeriodEnd ? (
+                                <div className="text-xs text-muted-foreground">
+                                    {t('pages.subscriptions.cancelsAtPeriodEnd')}
+                                </div>
+                            ) : null}
+                        </td>
+                        <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
+                            {row.managedByStripe
+                                ? t('pages.subscriptions.managedByStripe')
+                                : t('pages.subscriptions.notManagedByStripe')}
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">

@@ -63,69 +63,65 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {rows.length === 0 ? (
-                        <tr>
-                            <td colSpan={8} className="py-8 text-center text-muted-foreground">
-                                {t('pages.renders.list.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        rows.map((row) => (
-                            <tr key={row.id} className="border-b align-top hover:bg-accent/40">
-                                <td className="py-2 pe-3 font-mono text-xs">{row.userEmail || row.userId}</td>
-                                <td className="py-2 pe-3">
-                                    <StatusBadge status={row.status} />
-                                </td>
-                                <td className="py-2 pe-3 tabular-nums">
-                                    {Math.round(row.progress.percent)}%
-                                    {row.progress.stage ? (
-                                        <span className="ms-1 text-xs text-muted-foreground">{row.progress.stage}</span>
+            <AdminTable
+                columns={columns}
+                empty={t('pages.renders.list.empty')}
+                emptyPadding="roomy"
+            >
+                {rows.map((row) => (
+                    <tr key={row.id} className="border-b align-top hover:bg-accent/40">
+                        <td className="py-2 pe-3 font-mono text-xs">{row.userEmail || row.userId}</td>
+                        <td className="py-2 pe-3">
+                            <StatusBadge status={row.status} />
+                        </td>
+                        <td className="py-2 pe-3 tabular-nums">
+                            {Math.round(row.progress.percent)}%
+                            {row.progress.stage ? (
+                                <span className="ms-1 text-xs text-muted-foreground">{row.progress.stage}</span>
+                            ) : null}
+                        </td>
+                        <td className="py-2 pe-3 tabular-nums">
+                            {t('pages.renders.list.attempt', { attempt: row.attempt, max: row.maxAttempts })}
+                        </td>
+                        <td className="max-w-xs py-2 pe-3">
+                            {row.error ? (
+                                <div className="space-y-0.5">
+                                    <code className="font-mono text-xs">{row.error.code}</code>
+                                    <span className="ms-2 text-xs text-muted-foreground">
+                                        {row.error.retryable
+                                            ? t('pages.renders.stats.retryable')
+                                            : t('pages.renders.stats.notRetryable')}
+                                    </span>
+                                    {row.error.message ? (
+                                        <p className="line-clamp-2 text-xs text-muted-foreground">{row.error.message}</p>
                                     ) : null}
-                                </td>
-                                <td className="py-2 pe-3 tabular-nums">
-                                    {t('pages.renders.list.attempt', { attempt: row.attempt, max: row.maxAttempts })}
-                                </td>
-                                <td className="max-w-xs py-2 pe-3">
-                                    {row.error ? (
-                                        <div className="space-y-0.5">
-                                            <code className="font-mono text-xs">{row.error.code}</code>
-                                            <span className="ms-2 text-xs text-muted-foreground">
-                                                {row.error.retryable
-                                                    ? t('pages.renders.stats.retryable')
-                                                    : t('pages.renders.stats.notRetryable')}
-                                            </span>
-                                            {row.error.message ? (
-                                                <p className="line-clamp-2 text-xs text-muted-foreground">{row.error.message}</p>
-                                            ) : null}
-                                        </div>
-                                    ) : null}
-                                </td>
-                                <td className="py-2 pe-3">
-                                    {quotaReturned(row)
-                                        ? t('pages.renders.list.quotaReturned')
-                                        : row.quotaReserved
-                                          ? t('pages.renders.list.quotaHeld')
-                                          : null}
-                                </td>
-                                <td className="py-2 pe-3">{formatDate(row.createdAt)}</td>
-                                <td className="py-2">
-                                    <PermissionGate permission="renders.write">
-                                        {row.status === 'failed' ? (
-                                            <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'retry', row })}>
-                                                {t('pages.actions.renderRetry.button')}
-                                            </Button>
-                                        ) : null}
-                                        {isCancellableRender(row.status) ? (
-                                            <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'cancel', row })}>
-                                                {t('pages.actions.renderCancel.button')}
-                                            </Button>
-                                        ) : null}
-                                    </PermissionGate>
-                                </td>
-                            </tr>
-                        ))
-                    )}
+                                </div>
+                            ) : null}
+                        </td>
+                        <td className="py-2 pe-3">
+                            {quotaReturned(row)
+                                ? t('pages.renders.list.quotaReturned')
+                                : row.quotaReserved
+                                  ? t('pages.renders.list.quotaHeld')
+                                  : null}
+                        </td>
+                        <td className="py-2 pe-3">{formatDate(row.createdAt)}</td>
+                        <td className="py-2">
+                            <PermissionGate permission="renders.write">
+                                {row.status === 'failed' ? (
+                                    <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'retry', row })}>
+                                        {t('pages.actions.renderRetry.button')}
+                                    </Button>
+                                ) : null}
+                                {isCancellableRender(row.status) ? (
+                                    <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'cancel', row })}>
+                                        {t('pages.actions.renderCancel.button')}
+                                    </Button>
+                                ) : null}
+                            </PermissionGate>
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {meta.totalPages > 1 ? (
                 <div className="flex items-center justify-between text-sm">

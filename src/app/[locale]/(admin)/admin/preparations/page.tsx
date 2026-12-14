@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { PreparationsTable } from '@/features/admin/components/preparations-table';
 import {
     EMPTY_PREPARATIONS_PAGE,
@@ -26,26 +27,24 @@ export default async function PreparationsPage({
         : undefined;
     const safeKind = (PREPARATION_KINDS as readonly string[]).includes(kind ?? '') ? kind : undefined;
 
-    let result = EMPTY_PREPARATIONS_PAGE;
-    try {
-        result = await serverGetEnvelope<AdminPreparationsPage>('/admin/preparations', {
-            status: safeStatus,
-            kind: safeKind,
-            failed: failed === 'true' ? 'true' : undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-        });
-    } catch {
-        result = EMPTY_PREPARATIONS_PAGE;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminPreparationsPage>('/admin/preparations', {
+                status: safeStatus,
+                kind: safeKind,
+                failed: failed === 'true' ? 'true' : undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+            }),
+        EMPTY_PREPARATIONS_PAGE,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader
-                title={t('pages.preparations.title')}
-                description={t('pages.preparations.description')}
-            />
+        <AdminPage
+            title={t('pages.preparations.title')}
+            description={t('pages.preparations.description')}
+        >
             <PreparationsTable page={result} />
-        </div>
+        </AdminPage>
     );
 }

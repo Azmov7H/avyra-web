@@ -81,105 +81,101 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {users.length === 0 ? (
-                        <tr>
-                            <td colSpan={8} className="py-8 text-center text-muted-foreground">
-                                {t('pages.users.list.noUsers')}
-                            </td>
-                        </tr>
-                    ) : (
-                        users.map((user) => (
-                            <tr key={user.id} className="border-b hover:bg-accent/40">
-                                <td className="w-full max-w-0 py-2 pe-3">
-                                    <div className="flex items-center gap-2">
-                                        <UserIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                                        <div className="min-w-0">
-                                            <span className="block truncate font-medium">
-                                                {`${user.firstName} ${user.lastName}`.trim() || user.email}
-                                            </span>
-                                            <span className="block truncate font-mono text-xs text-muted-foreground">
-                                                {user.email}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="whitespace-nowrap py-2 pe-3">
-                                    <StatusBadge status={user.role} label={user.role} />
-                                </td>
-                                <td className="hidden py-2 pe-3 sm:table-cell">
-                                    <span className="capitalize">{user.plan}</span>
-                                </td>
-                                <td className="hidden py-2 pe-3 md:table-cell">
-                                    <StatusBadge status={user.subscription.status} />
-                                </td>
-                                <td className="whitespace-nowrap py-2 pe-3">
-                                    {user.credits ? (
-                                        <Money value={user.credits.balance} />
-                                    ) : (
-                                        <span className="text-muted-foreground">—</span>
-                                    )}
-                                </td>
-                                <td className="hidden py-2 pe-3 sm:table-cell">
-                                    <div className="flex gap-1">
-                                        <StatusBadge status={user.suspended ? 'suspended' : 'active'} />
-                                        {!user.emailVerified ? (
-                                            <StatusBadge status="pending" label={t('pages.users.columns.unverified')} />
-                                        ) : null}
-                                    </div>
-                                </td>
-                                <td className="hidden py-2 pe-3 md:table-cell">{formatTime(user.createdAt)}</td>
-                                <td className="whitespace-nowrap py-2">
-                                    <RowMenu
-                                        label={t('pages.users.columns.actions')}
-                                        items={[
-                                            {
-                                                key: 'view',
-                                                label: t('pages.users.actions.view'),
-                                                onSelect: () => void router.push(`/admin/users/${user.id}`),
-                                            },
-                                            ...(canSuspend && !user.suspended
-                                                ? [{
-                                                      key: 'suspend',
-                                                      label: t('pages.users.actions.suspend'),
-                                                      onSelect: () => setSuspendTarget(user),
-                                                  }]
-                                                : []),
-                                            ...(canRestore && user.suspended
-                                                ? [{
-                                                      key: 'restore',
-                                                      label: t('pages.users.actions.restore'),
-                                                      onSelect: () => setRestoreTarget(user),
-                                                  }]
-                                                : []),
-                                            ...(canRevoke
-                                                ? [{
-                                                      key: 'revoke',
-                                                      label: t('pages.users.actions.revokeSessions'),
-                                                      onSelect: () => setRevokeTarget(user),
-                                                  }]
-                                                : []),
-                                            ...(canRole
-                                                ? [{
-                                                      key: 'role',
-                                                      label: t('pages.users.actions.changeRole'),
-                                                      onSelect: () => setRoleTarget(user),
-                                                  }]
-                                                : []),
-                                            ...(canDelete
-                                                ? [{
-                                                      key: 'delete',
-                                                      label: t('pages.users.actions.delete'),
-                                                      onSelect: () => setDeleteTarget(user),
-                                                      destructive: true,
-                                                  }]
-                                                : []),
-                                        ]}
-                                    />
-                                </td>
-                            </tr>
-                        ))
-                    )}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.users.list.noUsers')}
+                emptyPadding="roomy"
+            >
+                {users.map((user) => (
+                    <tr key={user.id} className="border-b hover:bg-accent/40">
+                        <td className="w-full max-w-0 py-2 pe-3">
+                            <div className="flex items-center gap-2">
+                                <UserIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                <div className="min-w-0">
+                                    <span className="block truncate font-medium">
+                                        {`${user.firstName} ${user.lastName}`.trim() || user.email}
+                                    </span>
+                                    <span className="block truncate font-mono text-xs text-muted-foreground">
+                                        {user.email}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+                        <td className="whitespace-nowrap py-2 pe-3">
+                            <StatusBadge status={user.role} label={user.role} />
+                        </td>
+                        <td className="hidden py-2 pe-3 sm:table-cell">
+                            <span className="capitalize">{user.plan}</span>
+                        </td>
+                        <td className="hidden py-2 pe-3 md:table-cell">
+                            <StatusBadge status={user.subscription.status} />
+                        </td>
+                        <td className="whitespace-nowrap py-2 pe-3">
+                            {user.credits ? (
+                                <Money value={user.credits.balance} />
+                            ) : (
+                                <span className="text-muted-foreground">—</span>
+                            )}
+                        </td>
+                        <td className="hidden py-2 pe-3 sm:table-cell">
+                            <div className="flex gap-1">
+                                <StatusBadge status={user.suspended ? 'suspended' : 'active'} />
+                                {!user.emailVerified ? (
+                                    <StatusBadge status="pending" label={t('pages.users.columns.unverified')} />
+                                ) : null}
+                            </div>
+                        </td>
+                        <td className="hidden py-2 pe-3 md:table-cell">{formatTime(user.createdAt)}</td>
+                        <td className="whitespace-nowrap py-2">
+                            <RowMenu
+                                label={t('pages.users.columns.actions')}
+                                items={[
+                                    {
+                                        key: 'view',
+                                        label: t('pages.users.actions.view'),
+                                        onSelect: () => void router.push(`/admin/users/${user.id}`),
+                                    },
+                                    ...(canSuspend && !user.suspended
+                                        ? [{
+                                              key: 'suspend',
+                                              label: t('pages.users.actions.suspend'),
+                                              onSelect: () => setSuspendTarget(user),
+                                          }]
+                                        : []),
+                                    ...(canRestore && user.suspended
+                                        ? [{
+                                              key: 'restore',
+                                              label: t('pages.users.actions.restore'),
+                                              onSelect: () => setRestoreTarget(user),
+                                          }]
+                                        : []),
+                                    ...(canRevoke
+                                        ? [{
+                                              key: 'revoke',
+                                              label: t('pages.users.actions.revokeSessions'),
+                                              onSelect: () => setRevokeTarget(user),
+                                          }]
+                                        : []),
+                                    ...(canRole
+                                        ? [{
+                                              key: 'role',
+                                              label: t('pages.users.actions.changeRole'),
+                                              onSelect: () => setRoleTarget(user),
+                                          }]
+                                        : []),
+                                    ...(canDelete
+                                        ? [{
+                                              key: 'delete',
+                                              label: t('pages.users.actions.delete'),
+                                              onSelect: () => setDeleteTarget(user),
+                                              destructive: true,
+                                          }]
+                                        : []),
+                                ]}
+                            />
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
 
             {suspendTarget ? (

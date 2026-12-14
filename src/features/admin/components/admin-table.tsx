@@ -46,11 +46,17 @@ export function adminCellTierClass(tier: AdminColumnTier = 'always'): string {
 
 export function AdminTable({
     columns,
+    empty,
+    emptyPadding = 'compact',
     children,
 }: {
     columns: readonly AdminTableColumn[];
-    /** The `<tr>` rows, including the empty-state row. */
-    children: ReactNode;
+    /** Shown in a full-width row when the table has no rows. */
+    empty?: ReactNode;
+    /** `roomy` is the taller empty row three pages already used. */
+    emptyPadding?: 'compact' | 'roomy';
+    /** The `<tr>` rows. */
+    children?: ReactNode;
 }) {
     return (
         <TableScroll>
@@ -70,7 +76,19 @@ export function AdminTable({
                         })}
                     </tr>
                 </thead>
-                <tbody>{children}</tbody>
+                <tbody>
+                    {empty ? (
+                        <tr>
+                            <td
+                                colSpan={columns.length}
+                                className={`${emptyPadding === 'roomy' ? 'py-8' : 'py-6'} text-center text-muted-foreground`}
+                            >
+                                {empty}
+                            </td>
+                        </tr>
+                    ) : null}
+                    {children}
+                </tbody>
             </table>
         </TableScroll>
     );

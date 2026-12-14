@@ -54,15 +54,12 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {rows.length === 0 ? (
-                        <tr>
-                            <td colSpan={8} className="py-8 text-center text-muted-foreground">
-                                {t('pages.quotas.list.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        rows.map((row) => {
+            <AdminTable
+                columns={columns}
+                empty={t('pages.quotas.list.empty')}
+                emptyPadding="roomy"
+            >
+                        {rows.map((row) => {
                             const percent = quotaPercent(row.used, row.limit);
                             return (
                                 <tr key={`${row.userId}-${row.month}-${row.feature}`} className="border-b hover:bg-accent/40">
@@ -81,45 +78,44 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                                 aria-valuemax={100}
                                                 aria-valuenow={percent}
                                             >
-                                                <div
-                                                    className={row.exhausted ? 'h-full bg-destructive' : 'h-full bg-primary'}
-                                                    style={{ width: `${percent}%` }}
-                                                />
-                                            </div>
-                                            <span className="whitespace-nowrap tabular-nums">
-                                                {row.used} / {row.limit}
-                                            </span>
-                                            {row.exhausted ? (
-                                                <StatusBadge status="failed" label={t('pages.quotas.list.exhausted')} />
-                                            ) : null}
-                                        </div>
-                                    </td>
-                                    <td className="hidden py-2 pe-3 tabular-nums sm:table-cell">{row.remaining}</td>
-                                    <td className="hidden py-2 pe-3 md:table-cell">{formatDate(row.resetAt)}</td>
-                                    <td className="whitespace-nowrap py-2">
-                                        <PermissionGate permission="quotas.write">
-                                            {/* One menu per row so the table fits a phone. */}
-                                            <RowMenu
-                                                label={t('pages.users.columns.actions')}
-                                                items={[
-                                                    {
-                                                        key: 'reset',
-                                                        label: t('pages.actions.quotaReset.button'),
-                                                        onSelect: () => setAction({ kind: 'reset', row }),
-                                                    },
-                                                    {
-                                                        key: 'adjust',
-                                                        label: t('pages.actions.quotaAdjust.button'),
-                                                        onSelect: () => setAction({ kind: 'adjust', row }),
-                                                    },
-                                                ]}
-                                            />
-                                        </PermissionGate>
-                                    </td>
-                                </tr>
-                            );
-                        })
-                    )}
+                                        <div
+                                            className={row.exhausted ? 'h-full bg-destructive' : 'h-full bg-primary'}
+                                            style={{ width: `${percent}%` }}
+                                        />
+                                    </div>
+                                    <span className="whitespace-nowrap tabular-nums">
+                                        {row.used} / {row.limit}
+                                    </span>
+                                    {row.exhausted ? (
+                                        <StatusBadge status="failed" label={t('pages.quotas.list.exhausted')} />
+                                    ) : null}
+                                </div>
+                            </td>
+                            <td className="hidden py-2 pe-3 tabular-nums sm:table-cell">{row.remaining}</td>
+                            <td className="hidden py-2 pe-3 md:table-cell">{formatDate(row.resetAt)}</td>
+                            <td className="whitespace-nowrap py-2">
+                                <PermissionGate permission="quotas.write">
+                                    {/* One menu per row so the table fits a phone. */}
+                                    <RowMenu
+                                        label={t('pages.users.columns.actions')}
+                                        items={[
+                                            {
+                                                key: 'reset',
+                                                label: t('pages.actions.quotaReset.button'),
+                                                onSelect: () => setAction({ kind: 'reset', row }),
+                                            },
+                                            {
+                                                key: 'adjust',
+                                                label: t('pages.actions.quotaAdjust.button'),
+                                                onSelect: () => setAction({ kind: 'adjust', row }),
+                                            },
+                                        ]}
+                                    />
+                                </PermissionGate>
+                            </td>
+                        </tr>
+                    );
+                })}
             </AdminTable>
             {meta.totalPages > 1 ? (
                 <div className="flex items-center justify-between text-sm">

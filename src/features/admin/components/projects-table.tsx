@@ -47,54 +47,49 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {page.data.length === 0 ? (
-                        <tr>
-                            <td colSpan={6} className="py-6 text-center text-muted-foreground">
-                                {t('pages.projects.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        page.data.map((row: AdminProjectRow) => (
-                            <tr key={row.id} className="border-b align-top">
-                                <td className="py-2 pe-3">
-                                    <div className="break-all font-medium">{row.title || row.id}</div>
-                                    {row.title ? (
-                                        <div className="break-all text-xs text-muted-foreground">{row.id}</div>
-                                    ) : null}
-                                    {row.isDeleted ? (
-                                        <div className="text-xs text-destructive">
-                                            {t('pages.projects.deleted')}
-                                        </div>
-                                    ) : null}
-                                </td>
-                                <td className="py-2 pe-3 text-xs">
-                                    {row.owner ? (
-                                        <span className="break-all">{row.owner.email}</span>
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            {t('pages.projects.unknownOwner')}
-                                        </span>
-                                    )}
-                                </td>
-                                <td className="py-2 pe-3 text-xs">{row.platform}</td>
-                                <td className="py-2 pe-3">
-                                    <StatusBadge status={row.status} />
-                                </td>
-                                <td className="hidden py-2 pe-3 text-xs text-muted-foreground sm:table-cell">
-                                    {t('pages.projects.counts', {
-                                        assets: row.counts.assets,
-                                        scripts: row.counts.scripts,
-                                        audio: row.counts.audio,
-                                        thumbnails: row.counts.thumbnails,
-                                    })}
-                                </td>
-                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
-                                    {formatDate(row.createdAt)}
-                                </td>
-                            </tr>
-                        ))
-                    )}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.projects.empty')}
+            >
+                {page.data.map((row: AdminProjectRow) => (
+                    <tr key={row.id} className="border-b align-top">
+                        <td className="py-2 pe-3">
+                            <div className="break-all font-medium">{row.title || row.id}</div>
+                            {row.title ? (
+                                <div className="break-all text-xs text-muted-foreground">{row.id}</div>
+                            ) : null}
+                            {row.isDeleted ? (
+                                <div className="text-xs text-destructive">
+                                    {t('pages.projects.deleted')}
+                                </div>
+                            ) : null}
+                        </td>
+                        <td className="py-2 pe-3 text-xs">
+                            {row.owner ? (
+                                <span className="break-all">{row.owner.email}</span>
+                            ) : (
+                                <span className="text-muted-foreground">
+                                    {t('pages.projects.unknownOwner')}
+                                </span>
+                            )}
+                        </td>
+                        <td className="py-2 pe-3 text-xs">{row.platform}</td>
+                        <td className="py-2 pe-3">
+                            <StatusBadge status={row.status} />
+                        </td>
+                        <td className="hidden py-2 pe-3 text-xs text-muted-foreground sm:table-cell">
+                            {t('pages.projects.counts', {
+                                assets: row.counts.assets,
+                                scripts: row.counts.scripts,
+                                audio: row.counts.audio,
+                                thumbnails: row.counts.thumbnails,
+                            })}
+                        </td>
+                        <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
+                            {formatDate(row.createdAt)}
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">

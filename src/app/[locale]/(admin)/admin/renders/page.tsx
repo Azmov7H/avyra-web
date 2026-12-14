@@ -1,6 +1,7 @@
 import { serverGet, serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { RendersFilterBar } from '@/features/admin/components/renders-filter-bar';
 import { RendersStatsPanel } from '@/features/admin/components/renders-stats-panel';
 import { RendersTable } from '@/features/admin/components/renders-table';
@@ -26,30 +27,26 @@ export default async function RendersPage({
 }) {
     const { q, status, errorCode, page } = await searchParams;
     const safeStatus = (RENDER_STATUSES as readonly string[]).includes(status ?? '') ? status : undefined;
-    let result = EMPTY;
-    let stats: AdminRenderStats | null = null;
-    try {
-        [result, stats] = await Promise.all([
-            serverGetEnvelope<AdminRendersPage>('/admin/renders', {
-                q: q || undefined,
-                status: safeStatus,
-                errorCode: errorCode || undefined,
-                page: Number(page ?? 1) || 1,
-                limit: 50,
-            }),
-            serverGet<AdminRenderStats>('/admin/renders/stats', { hours: 24 }),
-        ]);
-    } catch {
-        result = EMPTY;
-        stats = null;
-    }
+    const [result, stats] = await adminFetchOr(
+        () =>
+            Promise.all([
+                serverGetEnvelope<AdminRendersPage>('/admin/renders', {
+                    q: q || undefined,
+                    status: safeStatus,
+                    errorCode: errorCode || undefined,
+                    page: Number(page ?? 1) || 1,
+                    limit: 50,
+                }),
+                serverGet<AdminRenderStats>('/admin/renders/stats', { hours: 24 }),
+            ]),
+        [EMPTY, null] as [AdminRendersPage, AdminRenderStats | null],
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader title={t('pages.renders.title')} description={t('pages.renders.description')} />
+        <AdminPage title={t('pages.renders.title')} description={t('pages.renders.description')}>
             {stats ? <RendersStatsPanel stats={stats} /> : null}
             <RendersFilterBar />
             <RendersTable rows={result.data} meta={result.meta} />
-        </div>
+        </AdminPage>
     );
 }
