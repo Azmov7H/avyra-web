@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/features/admin/components/permission-gate';
 import { QuotaAdjustDialog, QuotaResetDialog } from '@/features/admin/components/quota-action-dialogs';
 import { StatusBadge } from '@/features/admin/components/status-badge';
-import type { AdminPageMeta, AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
+import type { AdminPageMeta } from '@/features/admin/services/admin-client';
+import type { AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
 import { AdminTable, type AdminTableColumn } from './admin-table';
 import { RowMenu } from './row-menu';
 

@@ -1,4 +1,4 @@
-import { adminApiRequest } from './users.admin.service';
+import { adminApiRequest } from './admin-client';
 
 /**
  * Admin write calls for quotas and renders (c0c-bake `POST /admin/quotas/:userId/{reset,adjust}`,

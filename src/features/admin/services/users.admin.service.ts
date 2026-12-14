@@ -1,4 +1,10 @@
 import type { AdminRole } from '@/features/admin/types';
+import {
+    adminApiRequest,
+    adminApiRequestEnvelope,
+    adminQueryString,
+    type AdminPageMeta,
+} from './admin-client';
 import type { UserPlan } from '@/types';
 
 /**
@@ -37,73 +43,21 @@ export interface AdminUserAuditRow {
     createdAt: string;
 }
 
+/** `GET /admin/users` — rows plus the pagination the list promises. */
+export interface UsersPage {
+    data: AdminUserRow[];
+    meta: AdminPageMeta;
+}
+
 export interface AdminUserDetailDto extends AdminUserRow {
     auditRows: AdminUserAuditRow[];
     projectCount: number;
 }
 
-export interface UsersPageMeta {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPrevPage: boolean;
-}
-
-export interface UsersPage {
-    data: AdminUserRow[];
-    meta: UsersPageMeta;
-}
-
-/** The whole `{success, data, meta}` body, for paginated reads that need the meta. */
-export async function adminApiRequestEnvelope<T>(
-    path: string,
-    init: RequestInit = {},
-    stepUpToken?: string | null,
-): Promise<{ data: T; meta?: UsersPageMeta }> {
-    // Same-origin hop (src/app/api/admin/[...path]) instead of the cross-origin
-    // /api/v1 rewrite: the API's CSRF guard rejects the browser's own Referer.
-    const response = await fetch(`/api${path}`, {
-        credentials: 'same-origin',
-        ...init,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(stepUpToken ? { 'X-Admin-Step-Up': stepUpToken } : {}),
-            ...(init.headers as Record<string, string> | undefined),
-        },
-    });
-    const body = (await response.json().catch(() => null)) as
-        | { data: T; error?: { code: string; message: string } }
-        | null;
-    if (!response.ok) {
-        const error = Object.assign(
-            new Error(body?.error?.message ?? `Request failed (${response.status})`),
-            { code: body?.error?.code, status: response.status },
-        );
-        throw error;
-    }
-    return (body ?? { data: null as unknown as T });
-}
-
-/** `data` unwrapped — what a caller that only wants the rows needs. */
-export async function adminApiRequest<T>(
-    path: string,
-    init: RequestInit = {},
-    stepUpToken?: string | null,
-): Promise<T> {
-    const body = await adminApiRequestEnvelope<T>(path, init, stepUpToken);
-    return (body?.data ?? null) as T;
-}
-
 export const usersAdminService = {
     /** `GET /admin/users` — spec §4.2 filters: q, role, plan, suspended, … */
     async list(query: Record<string, string | number | undefined>): Promise<UsersPage> {
-        const params = new URLSearchParams();
-        for (const [key, value] of Object.entries(query)) {
-            if (value !== undefined && value !== '') params.set(key, String(value));
-        }
-        const suffix = params.toString() ? `?${params.toString()}` : '';
+        const suffix = adminQueryString(query);
         // The envelope, not the unwrapped rows: this call is paginated and the
         // meta is part of what it promises. Reading `.data` off an already
         // unwrapped array is what broke the credit grant picker.

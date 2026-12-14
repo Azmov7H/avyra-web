@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
 import { ApiError } from '@/lib/api-error';
-import { adminApiRequest } from '../services/users.admin.service';
+import { adminApiRequest } from '../services/admin-client';
 
 import type { AdminMe } from '../types';
 
