@@ -82,11 +82,24 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
             <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {(['user', 'role', 'plan', 'subscription', 'credits', 'status', 'created', 'actions'] as const).map(
-                            (key) => (
-                                <th key={key} className="py-2 pe-3">{columnLabels[key]}</th>
-                            ),
-                        )}
+                        {(
+                            [
+                                ['user', ''],
+                                ['role', ''],
+                                // Phone width keeps who, role, balance, state and the
+                                // actions; the rest is one tap away on the detail page.
+                                ['plan', 'hidden sm:table-cell'],
+                                ['subscription', 'hidden md:table-cell'],
+                                ['credits', ''],
+                                ['status', 'hidden sm:table-cell'],
+                                ['created', 'hidden md:table-cell'],
+                                ['actions', ''],
+                            ] as const
+                        ).map(([key, width]) => (
+                            <th key={key} className={`py-2 pe-3 ${width}`}>
+                                {columnLabels[key]}
+                            </th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
@@ -115,10 +128,10 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                                 <td className="py-2 pe-3">
                                     <StatusBadge status={user.role} label={user.role} />
                                 </td>
-                                <td className="py-2 pe-3">
+                                <td className="hidden py-2 pe-3 sm:table-cell">
                                     <span className="capitalize">{user.plan}</span>
                                 </td>
-                                <td className="py-2 pe-3">
+                                <td className="hidden py-2 pe-3 md:table-cell">
                                     <StatusBadge status={user.subscription.status} />
                                 </td>
                                 <td className="py-2 pe-3">
@@ -128,7 +141,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                                         <span className="text-muted-foreground">—</span>
                                     )}
                                 </td>
-                                <td className="py-2 pe-3">
+                                <td className="hidden py-2 pe-3 sm:table-cell">
                                     <div className="flex gap-1">
                                         <StatusBadge status={user.suspended ? 'suspended' : 'active'} />
                                         {!user.emailVerified ? (
@@ -136,7 +149,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                                         ) : null}
                                     </div>
                                 </td>
-                                <td className="py-2 pe-3">{formatTime(user.createdAt)}</td>
+                                <td className="hidden py-2 pe-3 md:table-cell">{formatTime(user.createdAt)}</td>
                                 <td className="py-2">
                                     <div className="flex flex-wrap items-center gap-1">
                                         <Button

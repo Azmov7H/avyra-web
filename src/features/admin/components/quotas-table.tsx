@@ -53,8 +53,21 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
             <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {(['user', 'plan', 'feature', 'month', 'usage', 'remaining', 'resetAt'] as const).map((key) => (
-                            <th key={key} className="py-2 pe-3">
+                        {(
+                            [
+                                ['user', ''],
+                                // Phone width keeps the account, what it is for, how much
+                                // is used and the actions; plan, month and reset date come
+                                // back from sm upwards.
+                                ['plan', 'hidden sm:table-cell'],
+                                ['feature', 'hidden sm:table-cell'],
+                                ['month', 'hidden md:table-cell'],
+                                ['usage', ''],
+                                ['remaining', 'hidden sm:table-cell'],
+                                ['resetAt', 'hidden md:table-cell'],
+                            ] as const
+                        ).map(([key, width]) => (
+                            <th key={key} className={`py-2 pe-3 ${width}`}>
                                 {columnLabels[key]}
                             </th>
                         ))}
@@ -73,10 +86,12 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                             const percent = quotaPercent(row.used, row.limit);
                             return (
                                 <tr key={`${row.userId}-${row.month}-${row.feature}`} className="border-b hover:bg-accent/40">
-                                    <td className="py-2 pe-3 font-mono text-xs">{row.userEmail || row.userId}</td>
-                                    <td className="py-2 pe-3 capitalize">{row.plan}</td>
-                                    <td className="py-2 pe-3 font-mono text-xs">{row.feature}</td>
-                                    <td className="py-2 pe-3">{row.month}</td>
+                                    <td className="py-2 pe-3 font-mono text-xs">
+                                        <div className="max-w-[9rem] truncate">{row.userEmail || row.userId}</div>
+                                    </td>
+                                    <td className="hidden py-2 pe-3 capitalize sm:table-cell">{row.plan}</td>
+                                    <td className="hidden py-2 pe-3 font-mono text-xs sm:table-cell">{row.feature}</td>
+                                    <td className="hidden py-2 pe-3 md:table-cell">{row.month}</td>
                                     <td className="py-2 pe-3">
                                         <div className="flex items-center gap-2">
                                             <div
@@ -99,8 +114,8 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                             ) : null}
                                         </div>
                                     </td>
-                                    <td className="py-2 pe-3 tabular-nums">{row.remaining}</td>
-                                    <td className="py-2 pe-3">{formatDate(row.resetAt)}</td>
+                                    <td className="hidden py-2 pe-3 tabular-nums sm:table-cell">{row.remaining}</td>
+                                    <td className="hidden py-2 pe-3 md:table-cell">{formatDate(row.resetAt)}</td>
                                     <td className="py-2">
                                         <PermissionGate permission="quotas.write">
                                             <div className="flex gap-1">
