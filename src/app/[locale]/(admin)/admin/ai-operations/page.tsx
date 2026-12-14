@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { AiOperationsTable } from '@/features/admin/components/ai-operations-table';
 import {
     AI_OPERATION_SOURCES,
@@ -26,28 +27,26 @@ export default async function AiOperationsPage({
         ? source
         : undefined;
 
-    let result = EMPTY_AI_OPERATIONS_PAGE;
-    try {
-        result = await serverGetEnvelope<AdminAiOperationsPage>('/admin/ai-operations', {
-            status: safeStatus,
-            source: safeSource,
-            operation: operation || undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-            sortBy: 'createdAt',
-            sortOrder: 'desc',
-        });
-    } catch {
-        result = EMPTY_AI_OPERATIONS_PAGE;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminAiOperationsPage>('/admin/ai-operations', {
+                status: safeStatus,
+                source: safeSource,
+                operation: operation || undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+                sortBy: 'createdAt',
+                sortOrder: 'desc',
+            }),
+        EMPTY_AI_OPERATIONS_PAGE,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader
-                title={t('pages.aiOperations.title')}
-                description={t('pages.aiOperations.description')}
-            />
+        <AdminPage
+            title={t('pages.aiOperations.title')}
+            description={t('pages.aiOperations.description')}
+        >
             <AiOperationsTable page={result} />
-        </div>
+        </AdminPage>
     );
 }

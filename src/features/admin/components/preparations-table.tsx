@@ -49,55 +49,50 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {page.data.length === 0 ? (
-                        <tr>
-                            <td colSpan={5} className="py-6 text-center text-muted-foreground">
-                                {t('pages.preparations.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        page.data.map((row: AdminPreparationRow) => (
-                            <tr key={row.id} className="border-b align-top">
-                                <td className="py-2 pe-3">
-                                    <div className="font-medium">{row.title || row.projectId}</div>
-                                    <div className="break-all text-xs text-muted-foreground">{row.projectId}</div>
-                                </td>
-                                <td className="py-2 pe-3">
-                                    <StatusBadge status={row.status} />
-                                </td>
-                                <td className="py-2 pe-3">
-                                    <ul className="space-y-1">
-                                        {row.resources.map((resource) => (
-                                            <li key={resource.kind} className="flex items-center gap-2">
-                                                <span className="text-xs text-muted-foreground">
-                                                    {t(`pages.preparations.kinds.${resource.kind}` as never)}
-                                                </span>
-                                                <StatusBadge status={resource.status} />
-                                                <span className="text-xs text-muted-foreground">
-                                                    {t('pages.preparations.attempts', {
-                                                        count: resource.attempts,
-                                                    })}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </td>
-                                <td className="hidden py-2 pe-3 text-xs sm:table-cell">
-                                    {row.lastError ? (
-                                        <span className="text-destructive">{row.lastError}</span>
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            {t('pages.preparations.noError')}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.preparations.empty')}
+            >
+                {page.data.map((row: AdminPreparationRow) => (
+                    <tr key={row.id} className="border-b align-top">
+                        <td className="py-2 pe-3">
+                            <div className="font-medium">{row.title || row.projectId}</div>
+                            <div className="break-all text-xs text-muted-foreground">{row.projectId}</div>
+                        </td>
+                        <td className="py-2 pe-3">
+                            <StatusBadge status={row.status} />
+                        </td>
+                        <td className="py-2 pe-3">
+                            <ul className="space-y-1">
+                                {row.resources.map((resource) => (
+                                    <li key={resource.kind} className="flex items-center gap-2">
+                                        <span className="text-xs text-muted-foreground">
+                                            {t(`pages.preparations.kinds.${resource.kind}` as never)}
                                         </span>
-                                    )}
-                                </td>
-                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
-                                    {formatDate(row.updatedAt)}
-                                </td>
-                            </tr>
-                        ))
-                    )}
+                                        <StatusBadge status={resource.status} />
+                                        <span className="text-xs text-muted-foreground">
+                                            {t('pages.preparations.attempts', {
+                                                count: resource.attempts,
+                                            })}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </td>
+                        <td className="hidden py-2 pe-3 text-xs sm:table-cell">
+                            {row.lastError ? (
+                                <span className="text-destructive">{row.lastError}</span>
+                            ) : (
+                                <span className="text-muted-foreground">
+                                    {t('pages.preparations.noError')}
+                                </span>
+                            )}
+                        </td>
+                        <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
+                            {formatDate(row.updatedAt)}
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">

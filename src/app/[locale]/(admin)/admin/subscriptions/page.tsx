@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { SubscriptionsTable } from '@/features/admin/components/subscriptions-table';
 import {
     EMPTY_SUBSCRIPTIONS_PAGE,
@@ -24,26 +25,24 @@ export default async function SubscriptionsPage({
         : undefined;
     const safePlan = (SUBSCRIPTION_PLANS as readonly string[]).includes(plan ?? '') ? plan : undefined;
 
-    let result = EMPTY_SUBSCRIPTIONS_PAGE;
-    try {
-        result = await serverGetEnvelope<AdminSubscriptionsPage>('/admin/subscriptions', {
-            status: safeStatus,
-            plan: safePlan,
-            q: q || undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-        });
-    } catch {
-        result = EMPTY_SUBSCRIPTIONS_PAGE;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminSubscriptionsPage>('/admin/subscriptions', {
+                status: safeStatus,
+                plan: safePlan,
+                q: q || undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+            }),
+        EMPTY_SUBSCRIPTIONS_PAGE,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader
-                title={t('pages.subscriptions.title')}
-                description={t('pages.subscriptions.description')}
-            />
+        <AdminPage
+            title={t('pages.subscriptions.title')}
+            description={t('pages.subscriptions.description')}
+        >
             <SubscriptionsTable page={result} />
-        </div>
+        </AdminPage>
     );
 }

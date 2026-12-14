@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { QuotasFilterBar } from '@/features/admin/components/quotas-filter-bar';
 import { QuotasTable } from '@/features/admin/components/quotas-table';
 import type { AdminQuotasPage } from '@/features/admin/services/quotas.admin.service';
@@ -20,26 +21,24 @@ export default async function QuotasPage({
     searchParams: Promise<{ q?: string; feature?: string; month?: string; exhausted?: string; page?: string }>;
 }) {
     const { q, feature, month, exhausted, page } = await searchParams;
-    let result = EMPTY;
-    try {
-        result = await serverGetEnvelope<AdminQuotasPage>('/admin/quotas', {
-            q: q || undefined,
-            feature: feature || undefined,
-            month: month || undefined,
-            exhausted: exhausted === 'true' ? 'true' : undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-            sortBy: 'updatedAt',
-        });
-    } catch {
-        result = EMPTY;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminQuotasPage>('/admin/quotas', {
+                q: q || undefined,
+                feature: feature || undefined,
+                month: month || undefined,
+                exhausted: exhausted === 'true' ? 'true' : undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+                sortBy: 'updatedAt',
+            }),
+        EMPTY,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader title={t('pages.quotas.title')} description={t('pages.quotas.description')} />
+        <AdminPage title={t('pages.quotas.title')} description={t('pages.quotas.description')}>
             <QuotasFilterBar />
             <QuotasTable rows={result.data} meta={result.meta} />
-        </div>
+        </AdminPage>
     );
 }

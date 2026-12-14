@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { AuditLogsTable } from '@/features/admin/components/audit-logs-table';
 import {
     AUDIT_OUTCOMES,
@@ -23,27 +24,25 @@ export default async function AuditLogsPage({
         ? outcome
         : undefined;
 
-    let result = EMPTY_AUDIT_LOGS_PAGE;
-    try {
-        result = await serverGetEnvelope<AdminAuditLogsPage>('/admin/audit-logs', {
-            action: action || undefined,
-            actorId: actorId || undefined,
-            outcome: safeOutcome,
-            q: q || undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-        });
-    } catch {
-        result = EMPTY_AUDIT_LOGS_PAGE;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminAuditLogsPage>('/admin/audit-logs', {
+                action: action || undefined,
+                actorId: actorId || undefined,
+                outcome: safeOutcome,
+                q: q || undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+            }),
+        EMPTY_AUDIT_LOGS_PAGE,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader
-                title={t('pages.auditLogs.title')}
-                description={t('pages.auditLogs.description')}
-            />
+        <AdminPage
+            title={t('pages.auditLogs.title')}
+            description={t('pages.auditLogs.description')}
+        >
             <AuditLogsTable page={result} />
-        </div>
+        </AdminPage>
     );
 }

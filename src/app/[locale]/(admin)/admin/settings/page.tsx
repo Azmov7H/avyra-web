@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { SettingsPanel } from '@/features/admin/components/settings-panel';
 import {
     EMPTY_SETTINGS,
@@ -12,20 +13,18 @@ import {
  * backend re-checks `settings.read`.
  */
 export default async function SettingsPage() {
-    let settings = EMPTY_SETTINGS;
-    try {
-        settings = await serverGetEnvelope<AdminSettings>('/admin/settings');
-    } catch {
-        settings = EMPTY_SETTINGS;
-    }
+    const settings = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminSettings>('/admin/settings'),
+        EMPTY_SETTINGS,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader
-                title={t('pages.settings.title')}
-                description={t('pages.settings.description')}
-            />
+        <AdminPage
+            title={t('pages.settings.title')}
+            description={t('pages.settings.description')}
+        >
             <SettingsPanel settings={settings} />
-        </div>
+        </AdminPage>
     );
 }

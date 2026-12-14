@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { CreditsTable } from '@/features/admin/components/credits-table';
 import {
     EMPTY_CREDITS_PAGE,
@@ -18,23 +19,21 @@ export default async function CreditsPage({
 }) {
     const { q, page } = await searchParams;
 
-    let result = EMPTY_CREDITS_PAGE;
-    try {
-        result = await serverGetEnvelope<AdminCreditsPage>('/admin/credits/accounts', {
-            q: q || undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-            sortBy: 'balance',
-            sortOrder: 'desc',
-        });
-    } catch {
-        result = EMPTY_CREDITS_PAGE;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminCreditsPage>('/admin/credits/accounts', {
+                q: q || undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+                sortBy: 'balance',
+                sortOrder: 'desc',
+            }),
+        EMPTY_CREDITS_PAGE,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader title={t('pages.credits.title')} description={t('pages.credits.description')} />
+        <AdminPage title={t('pages.credits.title')} description={t('pages.credits.description')}>
             <CreditsTable page={result} />
-        </div>
+        </AdminPage>
     );
 }

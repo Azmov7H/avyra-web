@@ -60,41 +60,36 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                     </Button>
                 </div>
             </PermissionGate>
-            <AdminTable columns={columns}>
-                    {page.data.length === 0 ? (
-                        <tr>
-                            <td colSpan={6} className="py-6 text-center text-muted-foreground">
-                                {t('pages.credits.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        page.data.map((row: AdminCreditAccountRow) => (
-                            <tr key={row.userId} className="border-b align-top">
-                                <td className="py-2 pe-3">
-                                    <div className="break-all">{row.userEmail}</div>
-                                    <div className="break-all text-xs text-muted-foreground">{row.userId}</div>
-                                </td>
-                                <td className="hidden py-2 pe-3 sm:table-cell">{row.plan}</td>
-                                <td className="py-2 pe-3">
-                                    <div>{row.balance}</div>
-                                    {row.held > 0 ? (
-                                        <div className="text-xs text-muted-foreground">
-                                            {t('pages.credits.held', { count: row.held })}
-                                        </div>
-                                    ) : null}
-                                </td>
-                                <td className="py-2 pe-3">{row.balance - row.held}</td>
-                                <td className="py-2 pe-3 text-xs text-muted-foreground">
-                                    {row.lastMovement
-                                        ? `${row.lastMovement.kind} ${row.lastMovement.amount > 0 ? '+' : ''}${row.lastMovement.amount} (${formatDate(row.lastMovement.createdAt)})`
-                                        : t('pages.credits.noMovement')}
-                                </td>
-                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
-                                    {formatDate(row.resetAt)}
-                                </td>
-                            </tr>
-                        ))
-                    )}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.credits.empty')}
+            >
+                {page.data.map((row: AdminCreditAccountRow) => (
+                    <tr key={row.userId} className="border-b align-top">
+                        <td className="py-2 pe-3">
+                            <div className="break-all">{row.userEmail}</div>
+                            <div className="break-all text-xs text-muted-foreground">{row.userId}</div>
+                        </td>
+                        <td className="hidden py-2 pe-3 sm:table-cell">{row.plan}</td>
+                        <td className="py-2 pe-3">
+                            <div>{row.balance}</div>
+                            {row.held > 0 ? (
+                                <div className="text-xs text-muted-foreground">
+                                    {t('pages.credits.held', { count: row.held })}
+                                </div>
+                            ) : null}
+                        </td>
+                        <td className="py-2 pe-3">{row.balance - row.held}</td>
+                        <td className="py-2 pe-3 text-xs text-muted-foreground">
+                            {row.lastMovement
+                                ? `${row.lastMovement.kind} ${row.lastMovement.amount > 0 ? '+' : ''}${row.lastMovement.amount} (${formatDate(row.lastMovement.createdAt)})`
+                                : t('pages.credits.noMovement')}
+                        </td>
+                        <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
+                            {formatDate(row.resetAt)}
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">

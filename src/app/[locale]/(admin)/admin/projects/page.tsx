@@ -1,6 +1,7 @@
 import { serverGetEnvelope } from '@/lib/server-api';
 import { getTranslations } from '@/i18n/server';
-import { PageHeader } from '@/components/shared/page-header';
+import { adminFetchOr } from '@/features/admin/lib/admin-fetch';
+import { AdminPage } from '@/features/admin/components/admin-page';
 import { ProjectsTable } from '@/features/admin/components/projects-table';
 import {
     EMPTY_PROJECTS_PAGE,
@@ -26,26 +27,24 @@ export default async function ProjectsPage({
         ? platform
         : undefined;
 
-    let result = EMPTY_PROJECTS_PAGE;
-    try {
-        result = await serverGetEnvelope<AdminProjectsPage>('/admin/projects', {
-            status: safeStatus,
-            platform: safePlatform,
-            q: q || undefined,
-            page: Number(page ?? 1) || 1,
-            limit: 50,
-        });
-    } catch {
-        result = EMPTY_PROJECTS_PAGE;
-    }
+    const result = await adminFetchOr(
+        () =>
+            serverGetEnvelope<AdminProjectsPage>('/admin/projects', {
+                status: safeStatus,
+                platform: safePlatform,
+                q: q || undefined,
+                page: Number(page ?? 1) || 1,
+                limit: 50,
+            }),
+        EMPTY_PROJECTS_PAGE,
+    );
     const t = await getTranslations('admin');
     return (
-        <div className="space-y-4">
-            <PageHeader
-                title={t('pages.projects.title')}
-                description={t('pages.projects.description')}
-            />
+        <AdminPage
+            title={t('pages.projects.title')}
+            description={t('pages.projects.description')}
+        >
             <ProjectsTable page={result} />
-        </div>
+        </AdminPage>
     );
 }

@@ -57,61 +57,56 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
 
     return (
         <section className="space-y-3">
-            <AdminTable columns={columns}>
-                    {page.data.length === 0 ? (
-                        <tr>
-                            <td colSpan={6} className="py-6 text-center text-muted-foreground">
-                                {t('pages.auditLogs.empty')}
-                            </td>
-                        </tr>
-                    ) : (
-                        page.data.map((row: AdminAuditRow) => (
-                            <tr key={row.id} className="border-b align-top">
-                                <td className="py-2 pe-2 text-xs text-muted-foreground">
-                                    <div className="whitespace-nowrap">{formatDay(row.createdAt)}</div>
-                                    <div className="whitespace-nowrap">{formatTimeOfDay(row.createdAt)}</div>
-                                </td>
-                                <td className="w-28 py-2 pe-2">
-                                    <div className="break-all font-medium">{row.action}</div>
-                                    {row.requestId ? (
-                                        <div className="break-all text-xs text-muted-foreground">
-                                            {row.requestId}
-                                        </div>
-                                    ) : null}
-                                </td>
-                                <td className="hidden py-2 pe-2 text-xs sm:table-cell">
-                                    {row.actor ? (
-                                        <>
-                                            <div className="break-all">{row.actor.email}</div>
-                                            <div className="text-muted-foreground">{row.actor.role}</div>
-                                        </>
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            {t('pages.auditLogs.unknownActor')}
-                                        </span>
-                                    )}
-                                </td>
-                                <td className="hidden py-2 pe-2 text-xs sm:table-cell">
-                                    <div className="break-all">{row.targetId ?? row.projectId ?? '-'}</div>
-                                    {row.targetId && row.projectId ? (
-                                        <div className="break-all text-muted-foreground">{row.projectId}</div>
-                                    ) : null}
-                                </td>
-                                <td className="py-2 pe-2">
-                                    <StatusBadge status={row.outcome ?? 'success'} />
-                                </td>
-                                <td className="py-2 text-xs">
-                                    {row.reason ? (
-                                        <span>{row.reason}</span>
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            {t('pages.auditLogs.noReason')}
-                                        </span>
-                                    )}
-                                </td>
-                            </tr>
-                        ))
-                    )}
+            <AdminTable
+                columns={columns}
+                empty={t('pages.auditLogs.empty')}
+            >
+                {page.data.map((row: AdminAuditRow) => (
+                    <tr key={row.id} className="border-b align-top">
+                        <td className="py-2 pe-2 text-xs text-muted-foreground">
+                            <div className="whitespace-nowrap">{formatDay(row.createdAt)}</div>
+                            <div className="whitespace-nowrap">{formatTimeOfDay(row.createdAt)}</div>
+                        </td>
+                        <td className="w-28 py-2 pe-2">
+                            <div className="break-all font-medium">{row.action}</div>
+                            {row.requestId ? (
+                                <div className="break-all text-xs text-muted-foreground">
+                                    {row.requestId}
+                                </div>
+                            ) : null}
+                        </td>
+                        <td className="hidden py-2 pe-2 text-xs sm:table-cell">
+                            {row.actor ? (
+                                <>
+                                    <div className="break-all">{row.actor.email}</div>
+                                    <div className="text-muted-foreground">{row.actor.role}</div>
+                                </>
+                            ) : (
+                                <span className="text-muted-foreground">
+                                    {t('pages.auditLogs.unknownActor')}
+                                </span>
+                            )}
+                        </td>
+                        <td className="hidden py-2 pe-2 text-xs sm:table-cell">
+                            <div className="break-all">{row.targetId ?? row.projectId ?? '-'}</div>
+                            {row.targetId && row.projectId ? (
+                                <div className="break-all text-muted-foreground">{row.projectId}</div>
+                            ) : null}
+                        </td>
+                        <td className="py-2 pe-2">
+                            <StatusBadge status={row.outcome ?? 'success'} />
+                        </td>
+                        <td className="py-2 text-xs">
+                            {row.reason ? (
+                                <span>{row.reason}</span>
+                            ) : (
+                                <span className="text-muted-foreground">
+                                    {t('pages.auditLogs.noReason')}
+                                </span>
+                            )}
+                        </td>
+                    </tr>
+                ))}
             </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
