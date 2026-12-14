@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { toast } from '@/lib/toast';
-import { useStepUpToken } from '@/features/admin/lib/step-up-context';
+import { adminErrorText, isStepUpRequired } from '@/features/admin/lib/admin-error';
+import { useSetStepUpToken, useStepUpToken } from '@/features/admin/lib/step-up-context';
 import { REASON_MIN } from '@/features/admin/services/admin-actions.service';
 
 import { AdminActionDialog } from './admin-action-dialog';
@@ -46,12 +47,13 @@ export function AdminWriteDialog({
     const t = useTranslations('admin');
     const router = useRouter();
     const token = useStepUpToken();
+    const setStepUpToken = useSetStepUpToken();
     const [reason, setReason] = useState('');
     const [key] = useState(() => crypto.randomUUID());
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const submit = async () => {
+    const submit = async (mintedToken?: string) => {
         const trimmed = reason.trim();
         if (trimmed.length < REASON_MIN) {
             setError(t('pages.actions.reasonTooShort'));
@@ -64,12 +66,20 @@ export function AdminWriteDialog({
         setSubmitting(true);
         setError(null);
         try {
-            const result = await call({ reason: trimmed, key, token: token ?? null });
+            const result = await call({ reason: trimmed, key, token: mintedToken ?? token ?? null });
             toast.success(successMessage ? successMessage(result) : successLabel);
             onClose();
             void router.refresh();
         } catch (err) {
-            setError(err instanceof Error && err.message ? err.message : t('pages.actions.failed'));
+            // A stale step-up is not a dead end: drop the token so the password
+            // prompt comes back, keep every field as he typed it, and say why in
+            // his language instead of showing the API's sentence.
+            if (isStepUpRequired(err)) {
+                setStepUpToken(null);
+                setError(t('pages.actions.stepUpExpired'));
+            } else {
+                setError(adminErrorText(t, err));
+            }
         } finally {
             setSubmitting(false);
         }
@@ -86,6 +96,7 @@ export function AdminWriteDialog({
             consequence={consequence}
             submitLabel={submitLabel}
             onSubmit={() => void submit()}
+            onStepUpMinted={(minted) => void submit(minted)}
             submitting={submitting}
             error={error}
             requiresStepUp

@@ -29,6 +29,7 @@ export function AdminActionDialog({
     submitting,
     error,
     requiresStepUp,
+    onStepUpMinted,
     children,
 }: {
     open: boolean;
@@ -46,6 +47,8 @@ export function AdminActionDialog({
     error?: string | null;
     /** Step-up required (spec §3.3, step 5). */
     requiresStepUp?: boolean;
+    /** Fires with a freshly minted step-up token, so the caller can retry. */
+    onStepUpMinted?: (token: string) => void;
     children?: ReactNode;
 }) {
     const t = useTranslations('admin');
@@ -63,7 +66,7 @@ export function AdminActionDialog({
                 {consequence ? (
                     <p className="text-sm text-muted-foreground">{consequence}</p>
                 ) : null}
-                {requiresStepUp && !token ? <StepUpPrompt /> : null}
+                {requiresStepUp && !token ? <StepUpPrompt onMinted={onStepUpMinted} /> : null}
                 {error ? (
                     <p role="alert" className="text-sm text-destructive">
                         {error}

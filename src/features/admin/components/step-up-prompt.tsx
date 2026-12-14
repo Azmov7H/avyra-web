@@ -19,7 +19,8 @@ import { adminApiRequest } from '../services/users.admin.service';
 export function StepUpPrompt({
     onMinted,
 }: {
-    onMinted?: () => void;
+    /** The fresh token, so the caller can retry the action it was blocking. */
+    onMinted?: (token: string) => void;
 }) {
     const t = useTranslations('admin');
     const setToken = useSetStepUpToken();
@@ -37,7 +38,7 @@ export function StepUpPrompt({
             );
             setToken(result.token);
             setPassword('');
-            onMinted?.();
+            onMinted?.(result.token);
         } catch {
             setError(t('components.stepUpPrompt.invalid'));
             setPassword('');
