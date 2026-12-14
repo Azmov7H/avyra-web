@@ -37,7 +37,7 @@ export function AdminPageSkeleton({
                     <div className="h-9 w-32 rounded-md bg-muted" />
                 </div>
             ) : null}
-            <div className="rounded-lg border" aria-hidden="true">
+            <div aria-hidden="true">
                 <TableScroll>
                     <table className="w-full text-sm">
                         <thead>
