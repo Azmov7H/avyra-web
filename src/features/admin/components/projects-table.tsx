@@ -11,7 +11,7 @@ import type {
     AdminProjectRow,
     AdminProjectsPage,
 } from '@/features/admin/services/projects.admin.service';
-import { TableScroll } from './table-scroll';
+import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /**
  * Read-only project list. The owner's email is shown in full: this screen exists
@@ -36,24 +36,18 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
         void router.push(`?${params.toString()}`);
     };
 
+    const columns: AdminTableColumn[] = [
+        { key: 'project', label: t('pages.projects.columns.project') },
+        { key: 'owner', label: t('pages.projects.columns.owner') },
+        { key: 'platform', label: t('pages.projects.columns.platform') },
+        { key: 'status', label: t('pages.projects.columns.status') },
+        { key: 'assets', label: t('pages.projects.columns.assets'), tier: 'sm' },
+        { key: 'created', label: t('pages.projects.columns.created'), tier: 'sm', className: '' },
+    ];
+
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pe-3 text-start">{t('pages.projects.columns.project')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.projects.columns.owner')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.projects.columns.platform')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.projects.columns.status')}</th>
-                        <th className="hidden py-2 pe-3 text-start sm:table-cell">
-                            {t('pages.projects.columns.assets')}
-                        </th>
-                        <th className="hidden py-2 text-start sm:table-cell">
-                            {t('pages.projects.columns.created')}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {page.data.length === 0 ? (
                         <tr>
                             <td colSpan={6} className="py-6 text-center text-muted-foreground">
@@ -101,8 +95,7 @@ export function ProjectsTable({ page }: { page: AdminProjectsPage }) {
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

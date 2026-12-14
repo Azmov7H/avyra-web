@@ -11,7 +11,7 @@ import type {
     AdminSubscriptionRow,
     AdminSubscriptionsPage,
 } from '@/features/admin/services/subscriptions.admin.service';
-import { TableScroll } from './table-scroll';
+import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /**
  * Read-only subscriptions table. "Cancels at period end" is called out next to
@@ -38,19 +38,17 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
         void router.push(`?${params.toString()}`);
     };
 
+    const columns: AdminTableColumn[] = [
+        { key: 'account', label: t('pages.subscriptions.columns.account') },
+        { key: 'plan', label: t('pages.subscriptions.columns.plan') },
+        { key: 'status', label: t('pages.subscriptions.columns.status') },
+        { key: 'periodEnd', label: t('pages.subscriptions.columns.periodEnd') },
+        { key: 'billing', label: t('pages.subscriptions.columns.billing'), tier: 'sm', className: '' },
+    ];
+
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.account')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.plan')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.status')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.subscriptions.columns.periodEnd')}</th>
-                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.subscriptions.columns.billing')}</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {page.data.length === 0 ? (
                         <tr>
                             <td colSpan={5} className="py-6 text-center text-muted-foreground">
@@ -84,8 +82,7 @@ export function SubscriptionsTable({ page }: { page: AdminSubscriptionsPage }) {
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

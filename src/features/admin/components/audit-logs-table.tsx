@@ -11,7 +11,7 @@ import type {
     AdminAuditRow,
     AdminAuditLogsPage,
 } from '@/features/admin/services/audit-logs.admin.service';
-import { TableScroll } from './table-scroll';
+import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /**
  * Read-only audit table: when, what, who, on what, and why. The request id sits
@@ -46,24 +46,18 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
         void router.push(`?${params.toString()}`);
     };
 
+    const columns: AdminTableColumn[] = [
+        { key: 'when', label: t('pages.auditLogs.columns.when'), className: 'pe-2' },
+        { key: 'action', label: t('pages.auditLogs.columns.action'), className: 'w-28 pe-2' },
+        { key: 'actor', label: t('pages.auditLogs.columns.actor'), tier: 'sm', className: 'pe-2' },
+        { key: 'target', label: t('pages.auditLogs.columns.target'), tier: 'sm', className: 'pe-2' },
+        { key: 'outcome', label: t('pages.auditLogs.columns.outcome'), className: 'pe-2' },
+        { key: 'reason', label: t('pages.auditLogs.columns.reason'), className: '' },
+    ];
+
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pe-2 text-start">{t('pages.auditLogs.columns.when')}</th>
-                        <th className="w-28 py-2 pe-2 text-start">{t('pages.auditLogs.columns.action')}</th>
-                        <th className="hidden py-2 pe-2 text-start sm:table-cell">
-                            {t('pages.auditLogs.columns.actor')}
-                        </th>
-                        <th className="hidden py-2 pe-2 text-start sm:table-cell">
-                            {t('pages.auditLogs.columns.target')}
-                        </th>
-                        <th className="py-2 pe-2 text-start">{t('pages.auditLogs.columns.outcome')}</th>
-                        <th className="py-2 text-start">{t('pages.auditLogs.columns.reason')}</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {page.data.length === 0 ? (
                         <tr>
                             <td colSpan={6} className="py-6 text-center text-muted-foreground">
@@ -118,8 +112,7 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

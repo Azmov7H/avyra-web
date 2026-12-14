@@ -13,7 +13,7 @@ import { StatusBadge } from '@/features/admin/components/status-badge';
 import { isCancellableRender } from '@/features/admin/services/admin-actions.service';
 import type { AdminRenderRow } from '@/features/admin/services/renders.admin.service';
 import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
-import { TableScroll } from './table-scroll';
+import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /** Whether a job's quota unit went back to the user: only terminal failed/cancelled jobs. */
 export function quotaReturned(row: Pick<AdminRenderRow, 'status' | 'quotaReserved'>): boolean {
@@ -53,20 +53,17 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
         created: t('pages.renders.columns.created'),
     } as const;
 
+    const columns: AdminTableColumn[] = [
+        ...(Object.keys(columnLabels) as (keyof typeof columnLabels)[]).map((key) => ({
+            key,
+            label: columnLabels[key],
+        })),
+        { key: 'actions', label: '', className: '' },
+    ];
+
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {(Object.keys(columnLabels) as (keyof typeof columnLabels)[]).map((key) => (
-                            <th key={key} className="py-2 pe-3 text-start">
-                                {columnLabels[key]}
-                            </th>
-                        ))}
-                        <th className="py-2" />
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {rows.length === 0 ? (
                         <tr>
                             <td colSpan={8} className="py-8 text-center text-muted-foreground">
@@ -129,8 +126,7 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
                             </tr>
                         ))
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {meta.totalPages > 1 ? (
                 <div className="flex items-center justify-between text-sm">
                     <Button size="sm" variant="outline" disabled={!meta.hasPrevPage} onClick={() => goTo(meta.page - 1)}>

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { MoreHorizontal } from 'lucide-react';
 
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
@@ -12,13 +11,8 @@ import { PermissionGate } from '@/features/admin/components/permission-gate';
 import { QuotaAdjustDialog, QuotaResetDialog } from '@/features/admin/components/quota-action-dialogs';
 import { StatusBadge } from '@/features/admin/components/status-badge';
 import type { AdminPageMeta, AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
-import { TableScroll } from './table-scroll';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { AdminTable, type AdminTableColumn } from './admin-table';
+import { RowMenu } from './row-menu';
 
 /** Share of the limit already used, 0 to 100. A zero limit reads as full. */
 export function quotaPercent(used: number, limit: number): number {
@@ -45,43 +39,22 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
         void router.push(`?${params.toString()}`);
     };
 
-    const columnLabels: Record<string, string> = {
-        user: t('pages.quotas.columns.user'),
-        plan: t('pages.quotas.columns.plan'),
-        feature: t('pages.quotas.columns.feature'),
-        month: t('pages.quotas.columns.month'),
-        usage: t('pages.quotas.columns.usage'),
-        remaining: t('pages.quotas.columns.remaining'),
-        resetAt: t('pages.quotas.columns.resetAt'),
-    };
+    // Phone width keeps the account, what it is for, how much is used and the
+    // actions; plan, month and reset date come back from sm upwards.
+    const columns: AdminTableColumn[] = [
+        { key: 'user', label: t('pages.quotas.columns.user') },
+        { key: 'plan', label: t('pages.quotas.columns.plan'), tier: 'sm' },
+        { key: 'feature', label: t('pages.quotas.columns.feature'), tier: 'sm' },
+        { key: 'month', label: t('pages.quotas.columns.month'), tier: 'md' },
+        { key: 'usage', label: t('pages.quotas.columns.usage') },
+        { key: 'remaining', label: t('pages.quotas.columns.remaining'), tier: 'sm' },
+        { key: 'resetAt', label: t('pages.quotas.columns.resetAt'), tier: 'md' },
+        { key: 'actions', label: '', className: '' },
+    ];
 
     return (
         <section className="space-y-3">
-            <TableScroll><table className="w-full text-sm">
-                <thead>
-                    <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {(
-                            [
-                                ['user', ''],
-                                // Phone width keeps the account, what it is for, how much
-                                // is used and the actions; plan, month and reset date come
-                                // back from sm upwards.
-                                ['plan', 'hidden sm:table-cell'],
-                                ['feature', 'hidden sm:table-cell'],
-                                ['month', 'hidden md:table-cell'],
-                                ['usage', ''],
-                                ['remaining', 'hidden sm:table-cell'],
-                                ['resetAt', 'hidden md:table-cell'],
-                            ] as const
-                        ).map(([key, width]) => (
-                            <th key={key} className={`py-2 pe-3 ${width}`}>
-                                {columnLabels[key]}
-                            </th>
-                        ))}
-                        <th className="py-2" />
-                    </tr>
-                </thead>
-                <tbody>
+            <AdminTable columns={columns}>
                     {rows.length === 0 ? (
                         <tr>
                             <td colSpan={8} className="py-8 text-center text-muted-foreground">
@@ -126,29 +99,28 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                     <td className="whitespace-nowrap py-2">
                                         <PermissionGate permission="quotas.write">
                                             {/* One menu per row so the table fits a phone. */}
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="sm" aria-label={t('pages.users.columns.actions')}>
-                                                        <MoreHorizontal className="h-4 w-4" />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem onSelect={() => setAction({ kind: 'reset', row })}>
-                                                        {t('pages.actions.quotaReset.button')}
-                                                    </DropdownMenuItem>
-                                                    <DropdownMenuItem onSelect={() => setAction({ kind: 'adjust', row })}>
-                                                        {t('pages.actions.quotaAdjust.button')}
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
+                                            <RowMenu
+                                                label={t('pages.users.columns.actions')}
+                                                items={[
+                                                    {
+                                                        key: 'reset',
+                                                        label: t('pages.actions.quotaReset.button'),
+                                                        onSelect: () => setAction({ kind: 'reset', row }),
+                                                    },
+                                                    {
+                                                        key: 'adjust',
+                                                        label: t('pages.actions.quotaAdjust.button'),
+                                                        onSelect: () => setAction({ kind: 'adjust', row }),
+                                                    },
+                                                ]}
+                                            />
                                         </PermissionGate>
                                     </td>
                                 </tr>
                             );
                         })
                     )}
-                </tbody>
-            </table></TableScroll>
+            </AdminTable>
             {meta.totalPages > 1 ? (
                 <div className="flex items-center justify-between text-sm">
                     <Button size="sm" variant="outline" disabled={!meta.hasPrevPage} onClick={() => goTo(meta.page - 1)}>
