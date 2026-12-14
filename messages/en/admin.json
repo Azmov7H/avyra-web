@@ -77,6 +77,21 @@
     "settings": "Settings",
     "rolesPermissions": "Roles & Permissions"
   },
+  "errors": {
+    "STEP_UP_REQUIRED": "Your confirmation expired. Enter your password again.",
+    "SAME_ORIGIN_REQUIRED": "The server refused the request as coming from another origin. Reload the page and try again.",
+    "PERMISSION_DENIED": "Your role does not allow this action.",
+    "FORBIDDEN": "Your role does not allow this action.",
+    "UNAUTHORIZED": "Your session ended. Sign in again.",
+    "RATE_LIMITED": "Too many attempts in a short time. Wait a moment and try again.",
+    "NOT_FOUND": "That item no longer exists.",
+    "CONFLICT": "The record changed before the action ran. Reload the page and try again.",
+    "BAD_REQUEST": "The server rejected the values. Check the fields and try again.",
+    "IDEMPOTENCY_KEY_REQUIRED": "The request could not be sent safely. Close this dialog and open it again.",
+    "UPSTREAM_UNAVAILABLE": "The server could not be reached. Try again shortly.",
+    "unknownCode": "The action failed (error code: {code}).",
+    "generic": "The action failed. Try again."
+  },
   "components": {
     "idCell": { "copy": "Copy id", "copied": "Copied" },
     "maskedValue": { "hidden": "Value is hidden — requires permission" },
@@ -99,7 +114,8 @@
   "pages": {
     "actions": {
       "reasonLabel": "Reason",
-      "reasonTooShort": "Write at least 10 characters.",
+      "stepUpExpired": "Your confirmation expired before the action finished. Enter your password again and it will resend with everything you typed.",
+        "reasonTooShort": "Write at least 10 characters.",
       "failed": "The action failed. Try again.",
       "quotaReset": {
         "button": "Reset",

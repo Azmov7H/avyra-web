@@ -17,8 +17,8 @@ const StepUpContext = createContext<StepUpContextValue | null>(null);
  * mutations. The token is deliberately NOT persisted (no localStorage, no
  * cookie) — it dies with the session context and with the page.
  */
-export function StepUpProvider({ children }: { children: ReactNode }) {
-    const [token, setTokenState] = useState<string | null>(null);
+export function StepUpProvider({ children, initialToken = null }: { children: ReactNode; initialToken?: string | null }) {
+    const [token, setTokenState] = useState<string | null>(initialToken);
     const setToken = useCallback((next: string | null) => setTokenState(next), []);
     const clearToken = useCallback(() => setTokenState(null), []);
     const value = useCallback(
