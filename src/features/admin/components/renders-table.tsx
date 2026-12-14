@@ -13,6 +13,7 @@ import { StatusBadge } from '@/features/admin/components/status-badge';
 import { isCancellableRender } from '@/features/admin/services/admin-actions.service';
 import type { AdminRenderRow } from '@/features/admin/services/renders.admin.service';
 import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
+import { TableScroll } from './table-scroll';
 
 /** Whether a job's quota unit went back to the user: only terminal failed/cancelled jobs. */
 export function quotaReturned(row: Pick<AdminRenderRow, 'status' | 'quotaReserved'>): boolean {
@@ -54,7 +55,7 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {(Object.keys(columnLabels) as (keyof typeof columnLabels)[]).map((key) => (
@@ -129,7 +130,7 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {meta.totalPages > 1 ? (
                 <div className="flex items-center justify-between text-sm">
                     <Button size="sm" variant="outline" disabled={!meta.hasPrevPage} onClick={() => goTo(meta.page - 1)}>

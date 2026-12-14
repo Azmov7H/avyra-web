@@ -11,6 +11,7 @@ import type {
     AdminAuditRow,
     AdminAuditLogsPage,
 } from '@/features/admin/services/audit-logs.admin.service';
+import { TableScroll } from './table-scroll';
 
 /**
  * Read-only audit table: when, what, who, on what, and why. The request id sits
@@ -41,7 +42,7 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <th className="py-2 pe-3 text-start">{t('pages.auditLogs.columns.when')}</th>
@@ -107,7 +108,7 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

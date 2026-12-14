@@ -14,6 +14,7 @@ import type {
     AdminCreditAccountRow,
     AdminCreditsPage,
 } from '@/features/admin/services/credits.admin.service';
+import { TableScroll } from './table-scroll';
 
 /**
  * Read-only credit balances. `available` is shown next to the balance because a
@@ -50,7 +51,7 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                     </Button>
                 </div>
             </PermissionGate>
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <th className="py-2 pe-3 text-start">{t('pages.credits.columns.account')}</th>
@@ -97,7 +98,7 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
             {page.meta.totalPages > 1 ? (
                 <div className="flex items-center justify-end gap-2">
                     <Button

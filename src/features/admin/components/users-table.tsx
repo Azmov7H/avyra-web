@@ -21,6 +21,7 @@ import { UserDeleteDialog } from './user-delete-dialog';
 import { UserRoleDialog } from './user-role-dialog';
 import { UserRevokeSessionsDialog } from './user-revoke-sessions-dialog';
 import { UserSuspendDialog, UserRestoreDialog } from './user-suspension-dialogs';
+import { TableScroll } from './table-scroll';
 
 /**
  * Users list (spec §4.2): the table — user (name + email), role, plan,
@@ -78,7 +79,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
 
     return (
         <section className="space-y-3">
-            <table className="w-full text-sm">
+            <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {(['user', 'role', 'plan', 'subscription', 'credits', 'status', 'created', 'actions'] as const).map(
@@ -181,7 +182,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                         ))
                     )}
                 </tbody>
-            </table>
+            </table></TableScroll>
 
             {suspendTarget ? (
                 <UserSuspendDialog
