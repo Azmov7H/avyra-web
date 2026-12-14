@@ -25,11 +25,17 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    const formatDate = (iso: string): string =>
+    // Date and time stack on two lines so the column stays narrow enough for a
+    // phone; both halves still show.
+    const formatDay = (iso: string): string =>
         new Intl.DateTimeFormat(formatLocaleTag(locale), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
+        }).format(new Date(iso));
+
+    const formatTimeOfDay = (iso: string): string =>
+        new Intl.DateTimeFormat(formatLocaleTag(locale), {
             hour: '2-digit',
             minute: '2-digit',
         }).format(new Date(iso));
@@ -45,11 +51,15 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
             <TableScroll><table className="w-full text-sm">
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pe-3 text-start">{t('pages.auditLogs.columns.when')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.auditLogs.columns.action')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.auditLogs.columns.actor')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.auditLogs.columns.target')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.auditLogs.columns.outcome')}</th>
+                        <th className="py-2 pe-2 text-start">{t('pages.auditLogs.columns.when')}</th>
+                        <th className="w-28 py-2 pe-2 text-start">{t('pages.auditLogs.columns.action')}</th>
+                        <th className="hidden py-2 pe-2 text-start sm:table-cell">
+                            {t('pages.auditLogs.columns.actor')}
+                        </th>
+                        <th className="hidden py-2 pe-2 text-start sm:table-cell">
+                            {t('pages.auditLogs.columns.target')}
+                        </th>
+                        <th className="py-2 pe-2 text-start">{t('pages.auditLogs.columns.outcome')}</th>
                         <th className="py-2 text-start">{t('pages.auditLogs.columns.reason')}</th>
                     </tr>
                 </thead>
@@ -63,21 +73,22 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
                     ) : (
                         page.data.map((row: AdminAuditRow) => (
                             <tr key={row.id} className="border-b align-top">
-                                <td className="py-2 pe-3 text-xs text-muted-foreground">
-                                    {formatDate(row.createdAt)}
+                                <td className="py-2 pe-2 text-xs text-muted-foreground">
+                                    <div className="whitespace-nowrap">{formatDay(row.createdAt)}</div>
+                                    <div className="whitespace-nowrap">{formatTimeOfDay(row.createdAt)}</div>
                                 </td>
-                                <td className="py-2 pe-3">
-                                    <div className="font-medium">{row.action}</div>
+                                <td className="w-28 py-2 pe-2">
+                                    <div className="break-all font-medium">{row.action}</div>
                                     {row.requestId ? (
-                                        <div className="text-xs text-muted-foreground">
+                                        <div className="break-all text-xs text-muted-foreground">
                                             {row.requestId}
                                         </div>
                                     ) : null}
                                 </td>
-                                <td className="py-2 pe-3 text-xs">
+                                <td className="hidden py-2 pe-2 text-xs sm:table-cell">
                                     {row.actor ? (
                                         <>
-                                            <div>{row.actor.email}</div>
+                                            <div className="break-all">{row.actor.email}</div>
                                             <div className="text-muted-foreground">{row.actor.role}</div>
                                         </>
                                     ) : (
@@ -86,13 +97,13 @@ export function AuditLogsTable({ page }: { page: AdminAuditLogsPage }) {
                                         </span>
                                     )}
                                 </td>
-                                <td className="py-2 pe-3 text-xs">
-                                    <div>{row.targetId ?? row.projectId ?? '-'}</div>
+                                <td className="hidden py-2 pe-2 text-xs sm:table-cell">
+                                    <div className="break-all">{row.targetId ?? row.projectId ?? '-'}</div>
                                     {row.targetId && row.projectId ? (
-                                        <div className="text-muted-foreground">{row.projectId}</div>
+                                        <div className="break-all text-muted-foreground">{row.projectId}</div>
                                     ) : null}
                                 </td>
-                                <td className="py-2 pe-3">
+                                <td className="py-2 pe-2">
                                     <StatusBadge status={row.outcome ?? 'success'} />
                                 </td>
                                 <td className="py-2 text-xs">
