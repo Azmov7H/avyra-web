@@ -55,11 +55,11 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                 <thead>
                     <tr className="border-b text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <th className="py-2 pe-3 text-start">{t('pages.credits.columns.account')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.credits.columns.plan')}</th>
+                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.credits.columns.plan')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.credits.columns.balance')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.credits.columns.available')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.credits.columns.lastMovement')}</th>
-                        <th className="py-2 text-start">{t('pages.credits.columns.resets')}</th>
+                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.credits.columns.resets')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -73,10 +73,10 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                         page.data.map((row: AdminCreditAccountRow) => (
                             <tr key={row.userId} className="border-b align-top">
                                 <td className="py-2 pe-3">
-                                    <div>{row.userEmail}</div>
-                                    <div className="text-xs text-muted-foreground">{row.userId}</div>
+                                    <div className="break-all">{row.userEmail}</div>
+                                    <div className="break-all text-xs text-muted-foreground">{row.userId}</div>
                                 </td>
-                                <td className="py-2 pe-3">{row.plan}</td>
+                                <td className="hidden py-2 pe-3 sm:table-cell">{row.plan}</td>
                                 <td className="py-2 pe-3">
                                     <div>{row.balance}</div>
                                     {row.held > 0 ? (
@@ -91,7 +91,7 @@ export function CreditsTable({ page }: { page: AdminCreditsPage }) {
                                         ? `${row.lastMovement.kind} ${row.lastMovement.amount > 0 ? '+' : ''}${row.lastMovement.amount} (${formatDate(row.lastMovement.createdAt)})`
                                         : t('pages.credits.noMovement')}
                                 </td>
-                                <td className="py-2 text-xs text-muted-foreground">
+                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
                                     {formatDate(row.resetAt)}
                                 </td>
                             </tr>
