@@ -47,8 +47,8 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
                         <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.project')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.status')}</th>
                         <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.resources')}</th>
-                        <th className="py-2 pe-3 text-start">{t('pages.preparations.columns.error')}</th>
-                        <th className="py-2 text-start">{t('pages.preparations.columns.updated')}</th>
+                        <th className="hidden py-2 pe-3 text-start sm:table-cell">{t('pages.preparations.columns.error')}</th>
+                        <th className="hidden py-2 text-start sm:table-cell">{t('pages.preparations.columns.updated')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -63,7 +63,7 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
                             <tr key={row.id} className="border-b align-top">
                                 <td className="py-2 pe-3">
                                     <div className="font-medium">{row.title || row.projectId}</div>
-                                    <div className="text-xs text-muted-foreground">{row.projectId}</div>
+                                    <div className="break-all text-xs text-muted-foreground">{row.projectId}</div>
                                 </td>
                                 <td className="py-2 pe-3">
                                     <StatusBadge status={row.status} />
@@ -85,7 +85,7 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
                                         ))}
                                     </ul>
                                 </td>
-                                <td className="py-2 pe-3 text-xs">
+                                <td className="hidden py-2 pe-3 text-xs sm:table-cell">
                                     {row.lastError ? (
                                         <span className="text-destructive">{row.lastError}</span>
                                     ) : (
@@ -94,7 +94,7 @@ export function PreparationsTable({ page }: { page: AdminPreparationsPage }) {
                                         </span>
                                     )}
                                 </td>
-                                <td className="py-2 text-xs text-muted-foreground">
+                                <td className="hidden py-2 text-xs text-muted-foreground sm:table-cell">
                                     {formatDate(row.updatedAt)}
                                 </td>
                             </tr>
