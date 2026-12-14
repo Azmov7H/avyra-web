@@ -1,4 +1,4 @@
-import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
+import type { AdminPageMeta } from './admin-client';
 
 /**
  * Admin audit log (c0c-bake `GET /admin/audit-logs`).

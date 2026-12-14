@@ -2,6 +2,7 @@
 
 import {
     useAdminMe as useAdminMeContext,
+    useMutationForbiddenToast as useMutationForbiddenToastContext,
     useRefreshAdminMe as useRefreshAdminMeContext,
 } from '../components/admin-me-provider';
 import type { AdminMe } from '../types';
@@ -23,4 +24,9 @@ export function useRefreshAdminMe(): () => Promise<void> {
 export function useAdminPermissions(): string[] {
     const me = useAdminMe();
     return me?.permissions ?? [];
+}
+
+/** The toast a refused mutation shows, wired to the admin catalog. */
+export function useMutationForbiddenToast(): (error: unknown) => void {
+    return useMutationForbiddenToastContext();
 }

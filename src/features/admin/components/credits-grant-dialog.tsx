@@ -50,7 +50,7 @@ export function CreditsGrantDialog({
             .list({ limit: 100, sortBy: 'email', sortOrder: 'asc' })
             .then((page) => {
                 if (cancelled) return;
-                setUsers(page.data.filter((row) => row.email !== currentUserEmail));
+                setUsers(page.data.filter((row: AdminUserRow) => row.email !== currentUserEmail));
             })
             .catch((error: unknown) => {
                 if (cancelled) return;

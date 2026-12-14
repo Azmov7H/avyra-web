@@ -12,7 +12,7 @@ import { RenderCancelDialog, RenderRetryDialog } from '@/features/admin/componen
 import { StatusBadge } from '@/features/admin/components/status-badge';
 import { isCancellableRender } from '@/features/admin/services/admin-actions.service';
 import type { AdminRenderRow } from '@/features/admin/services/renders.admin.service';
-import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
+import type { AdminPageMeta } from '@/features/admin/services/admin-client';
 import { AdminTable, type AdminTableColumn } from './admin-table';
 
 /** Whether a job's quota unit went back to the user: only terminal failed/cancelled jobs. */

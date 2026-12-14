@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSetStepUpToken } from '../lib/step-up-context';
-import { adminApiRequest } from '../services/users.admin.service';
+import { adminApiRequest } from '../services/admin-client';
 
 /**
  * Password prompt for a fresh step-up token (spec §3.3, dialog step 5 and

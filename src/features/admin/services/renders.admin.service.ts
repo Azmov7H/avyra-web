@@ -1,4 +1,4 @@
-import type { AdminPageMeta } from './quotas.admin.service';
+import type { AdminPageMeta } from './admin-client';
 
 /** Render job statuses (c0c-bake `RENDER_JOB_STATUSES`). */
 export const RENDER_STATUSES = [

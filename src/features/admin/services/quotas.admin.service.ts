@@ -1,3 +1,5 @@
+import type { AdminPageMeta } from './admin-client';
+
 /**
  * Admin Quotas API types (c0c-bake `GET /admin/quotas`, `GET /admin/quotas/:userId`).
  * One row per user, month and feature. `remaining` is floored at 0; `exhausted` is used >= limit.
@@ -14,15 +16,6 @@ export interface AdminQuotaRow {
     exhausted: boolean;
     resetAt: string;
     updatedAt: string;
-}
-
-export interface AdminPageMeta {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPrevPage: boolean;
 }
 
 export interface AdminQuotasPage {

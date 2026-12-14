@@ -1,5 +1,5 @@
-import { adminApiRequest } from './users.admin.service';
-import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
+import { adminApiRequest } from './admin-client';
+import type { AdminPageMeta } from './admin-client';
 
 /**
  * Admin credit accounts (c0c-bake `GET /admin/credits/accounts`).
