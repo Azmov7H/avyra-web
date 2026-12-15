@@ -70,6 +70,13 @@ export function RenderCostGate({
                             </p>
                         </>
                     ) : null}
+                    {quote?.renderCapacity?.exhausted ? (
+                        <p className="font-medium" role="status">
+                            {t('render.cost.capacityExhausted', {
+                                date: new Date(quote.renderCapacity.resetAt).toISOString().slice(0, 10),
+                            })}
+                        </p>
+                    ) : null}
                 </AlertDescription>
             </Alert>
             {children}

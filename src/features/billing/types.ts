@@ -93,4 +93,17 @@ export interface CreditEstimate {
     pricePending: boolean;
     version: string;
     unit: string;
+    /**
+     * What is left of the month's render capacity, for `ads.render` only.
+     *
+     * A render is gated by the platform CPU pool, not by the per-user render allowance, so this is
+     * the number that decides whether a render can start. Absent for every other operation.
+     */
+    renderCapacity?: {
+        used: number;
+        limit: number;
+        remaining: number;
+        resetAt: string;
+        exhausted: boolean;
+    };
 }

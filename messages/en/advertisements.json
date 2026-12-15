@@ -285,7 +285,8 @@
             "pricePending": "No credit price is published yet, so no credits are held for this render. That is not a promise that renders stay free.",
             "credits": "This render holds {credits} credits.",
             "confirm": "Confirm and start",
-            "cancel": "Not now"
+            "cancel": "Not now",
+            "capacityExhausted": "Rendering capacity for this period is used up. Rendering starts again on {date}. The number above is your own render allowance, not the shared capacity that stops a render."
         },
         "waiting": {
             "dispatch-off": "Waiting for the render worker: automatic start is off on this deployment. Queued renders start within five minutes.",
