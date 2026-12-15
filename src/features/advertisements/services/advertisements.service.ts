@@ -325,10 +325,13 @@ export const advertisementsService = {
             `/advertisements/${id}/render`,
             // Both text layers are named on every render: the server records the on-video choice on
             // the ad, so the preview and the next render agree with what the user picked here.
+            // `captions` is sent either way. Leaving it out when it was true meant the server fell
+            // back to the ad's stored value, so once an ad had captions off the switch could never
+            // turn them back on: the panel showed them ticked and the render drew none.
             {
                 resolution,
                 aspectRatio: '16:9',
-                ...(captions ? {} : { captions: false }),
+                captions,
                 onVideoText,
                 // Only when the person asked to skip a running measurement; absent otherwise, so the
                 // server's default wait is what a plain Start render gets.
