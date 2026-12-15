@@ -497,6 +497,28 @@ describe('api-client method surface, params and signals', () => {
         expect(err.status).toBeUndefined();
     });
 
+    it('a per-request timeout is honoured: a slow route fails at the deadline the caller set', async () => {
+        server.use(
+            http.get('/api/v1/slow', async () => {
+                await new Promise((resolve) => setTimeout(resolve, 400));
+                return HttpResponse.json(healthy);
+            })
+        );
+
+        const apiClient = await useApi();
+
+        // The default is 30s and would let this through; a 40ms deadline must not.
+        const err = (await apiClient
+            .get('/slow', { timeout: 40 })
+            .catch((e: unknown) => e)) as { code?: string };
+        expect(err.code).toBe('UNKNOWN_ERROR');
+
+        // The same route with a deadline longer than the route takes succeeds, which proves the
+        // option changes the behaviour rather than failing everything.
+        const ok = (await apiClient.get('/slow', { timeout: 2_000 })) as ClientResponse;
+        expect(ok.status).toBe(200);
+    });
+
     it('an absolute URL is used verbatim (no baseURL prefix)', async () => {
         let url = '';
         server.use(
