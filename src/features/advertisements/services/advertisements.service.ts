@@ -374,6 +374,17 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
 
+    setCaptionPosition: async (
+        id: string,
+        captionPosition: 'below' | 'overlay'
+    ): Promise<AdvertisementDetail> => {
+        const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
+            `/advertisements/${id}/video/caption-position`,
+            { captionPosition }
+        );
+        return unwrap(response.data, null as unknown as AdvertisementDetail);
+    },
+
     listRenderJobs: async (id: string): Promise<RenderJob[]> => {
         const response = await apiClient.get<ApiEnvelope<RenderJob[]>>(
             `/advertisements/${id}/render-jobs`

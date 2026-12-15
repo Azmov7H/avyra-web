@@ -27,6 +27,7 @@ import {
     useStartRender,
     useSetTypeface,
     useSetVideoStyle,
+    useSetCaptionPosition,
 } from '../hooks/use-advertisements';
 import { AD_VIDEO_STYLES } from '@/features/generation/types';
 import {
@@ -139,6 +140,9 @@ export function RenderPanel({
     const [onVideoText, setOnVideoText] = useState(detail.advertisement.onVideoText ?? false);
     const setTypeface = useSetTypeface(id);
     const setVideoStyle = useSetVideoStyle(id);
+    const setCaptionPosition = useSetCaptionPosition(id);
+    // An ad created before the setting existed is drawn over the picture.
+    const captionPosition = detail.advertisement.captionPosition ?? 'overlay';
     const start = useStartRender(id);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);
@@ -192,6 +196,25 @@ export function RenderPanel({
                             disabled={Boolean(activeJob) || start.isPending}
                         />
                         {t('render.captions')}
+                    </label>
+                    {/* Where the caption sits is a choice too, and it changes the file: under the
+                        picture the frame keeps its size and the picture gives up a strip, over the
+                        picture nothing moves. A channel that draws no captions leaves this alone. */}
+                    <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium">
+                        {t('render.captionPositionLabel')}
+                        <select
+                            value={captionPosition}
+                            onChange={(event) => {
+                                const next = event.target.value as 'below' | 'overlay';
+                                if (next !== captionPosition) setCaptionPosition.mutate(next);
+                            }}
+                            disabled={Boolean(activeJob) || setCaptionPosition.isPending}
+                            aria-label={t('render.captionPositionLabel')}
+                            className="flex h-9 min-w-0 max-w-full max-sm:max-w-[11rem] rounded-md border border-input bg-background px-2 py-1 text-sm"
+                        >
+                            <option value="below">{t('render.captionPosition.below')}</option>
+                            <option value="overlay">{t('render.captionPosition.overlay')}</option>
+                        </select>
                     </label>
                     {/* The style is a choice, not a label: the three are different documents, so the
                         panel lets a person change it on the ad they already have. A style the ad cannot
