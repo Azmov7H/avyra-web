@@ -16,6 +16,7 @@ vi.mock('../hooks/use-advertisements', () => ({
     useStartRender: () => ({ isPending: false, error: mocks.error.current, mutate: vi.fn() }),
     useSetTypeface: () => ({ isPending: false, mutate: vi.fn() }),
     useSetVideoStyle: () => ({ isPending: false, mutate: vi.fn() }),
+    useSetCaptionPosition: () => ({ mutate: vi.fn(), isPending: false }),
     useCancelRender: () => ({ isPending: false, mutate: vi.fn() }),
     useRetryRender: () => ({ isPending: false, mutate: vi.fn() }),
     useDownloadRender: () => ({ isPending: false, mutate: vi.fn() }),

@@ -204,6 +204,11 @@
         "speed": "Speed"
     },
     "render": {
+        "captionPositionLabel": "Caption position",
+        "captionPosition": {
+            "below": "Strip under the picture",
+            "overlay": "Over the picture"
+        },
         "blockedGenerating": "A generation is still writing this video’s composition. Start the render when it finishes; queued now, it would be refused as a changed composition.",
         "title": "Render",
         "description": "A separate worker captures frames, mixes narration and uploads the MP4 to Cloudinary.",
@@ -305,6 +310,7 @@
         "cta": "See plans"
     },
     "toast": {
+        "captionPositionFailed": "Could not save the caption position. Try again.",
         "archived": "Advertisement archived",
         "archiveFailed": "Could not archive the advertisement",
         "languageSaved": "Content language confirmed",
