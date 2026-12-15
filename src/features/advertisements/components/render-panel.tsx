@@ -25,6 +25,7 @@ import {
     useRenderJobs,
     useRetryRender,
     useStartRender,
+    useReplanScenes,
     useSetTypeface,
     useSetVideoStyle,
     useSetCaptionPosition,
@@ -139,6 +140,7 @@ export function RenderPanel({
     const [captions, setCaptions] = useState(detail.advertisement.captions ?? true);
     const [onVideoText, setOnVideoText] = useState(detail.advertisement.onVideoText ?? false);
     const setTypeface = useSetTypeface(id);
+    const replan = useReplanScenes(id);
     const setVideoStyle = useSetVideoStyle(id);
     const setCaptionPosition = useSetCaptionPosition(id);
     // An ad created before the setting existed is drawn over the picture.
@@ -247,6 +249,23 @@ export function RenderPanel({
                         {detail.advertisement.drawFallbackReason ? (
                             <p className="text-xs text-muted-foreground">{t('render.styleNeedsScenes')}</p>
                         ) : null}
+                        {/* A plan is a model's judgement about what each sentence draws, so it goes
+                            stale when the planner or the model changes. This replaces it on purpose,
+                            and asks first, because a plan someone is happy with is theirs to keep. */}
+                        <div className="flex min-w-0 flex-col gap-1">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (!window.confirm(t('render.replanConfirm'))) return;
+                                    replan.mutate();
+                                }}
+                                disabled={Boolean(activeJob) || replan.isPending}
+                                className="w-fit rounded-md border border-input px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                            >
+                                {replan.isPending ? t('render.replanning') : t('render.replan')}
+                            </button>
+                            <p className="text-xs text-muted-foreground">{t('render.replanHint')}</p>
+                        </div>
                     </fieldset>
                     <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium">
                         {t('render.typeface')}

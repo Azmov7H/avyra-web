@@ -349,6 +349,22 @@ export const advertisementsService = {
     },
 
     /**
+     * Plan the scenes again, replacing the stored plan.
+     *
+     * The plan is a model's judgement about what each sentence should draw, so it goes stale when the
+     * planner, the prompt or the model changes. The answer says what was planned and how many scenes
+     * fell back, because a degraded plan draws and looks fine until someone watches it.
+     */
+    replanScenes: async (
+        id: string
+    ): Promise<{ planned: boolean; scenes: Array<{ id: string; kinds: string[]; degraded: boolean }>; degradedScenes: number; reason: string | null }> => {
+        const response = await apiClient.post<
+            ApiEnvelope<{ planned: boolean; scenes: Array<{ id: string; kinds: string[]; degraded: boolean }>; degradedScenes: number; reason: string | null }>
+        >(`/advertisements/${id}/video/plan`, {}, { timeout: 90_000 });
+        return unwrap(response.data, { planned: false, scenes: [], degradedScenes: 0, reason: null });
+    },
+
+    /**
      * The display face the drawn video uses. 'default' clears the choice on the server, so choosing
      * it is the same stored state as never having chosen, and a plan drawn for another face is
      * dropped there so the next render draws this one.
