@@ -337,7 +337,13 @@ export const advertisementsService = {
                 // server's default wait is what a plain Start render gets.
                 ...(drawNow ? { drawNow: true } : {}),
             },
-            { headers: { 'Idempotency-Key': idempotencyKey('ads-render') } }
+            {
+                headers: { 'Idempotency-Key': idempotencyKey('ads-render') },
+                // A start that never answers leaves the panel pending forever: the button stays
+                // disabled, nothing is said, and the next attempt is swallowed. A deadline turns
+                // that into a visible failure the person can retry.
+                timeout: 90_000,
+            }
         );
         return unwrap(response.data, null as unknown as RenderStartResult);
     },

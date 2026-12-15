@@ -159,6 +159,15 @@ describe('advertisementsService', () => {
         });
     });
 
+    it('gives the start request a deadline, so a silent server cannot disable the panel forever', async () => {
+        mocks.post.mockResolvedValue(apiResponse({ job: {}, reused: false }));
+
+        await advertisementsService.startRender('ad-1', '720p');
+
+        const [, , options] = mocks.post.mock.calls[0] as Call;
+        expect(options.timeout).toBe(90_000);
+    });
+
     it('stamps retries with their own idempotency key', async () => {
         mocks.post.mockResolvedValue(apiResponse({ job: {}, reused: false }));
 
