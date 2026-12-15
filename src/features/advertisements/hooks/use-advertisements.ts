@@ -396,6 +396,29 @@ export function useStartRender(id: string) {
     });
 }
 
+export function useReplanScenes(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: () => advertisementsService.replanScenes(id),
+        onSuccess: (result) => {
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
+            // A degraded plan is the one failure nobody sees by watching the video, because it draws.
+            if (!result.planned) {
+                toast.error(t('toast.replanNothing'));
+                return;
+            }
+            if (result.degradedScenes > 0) {
+                toast.warning(t('toast.replanDegraded', { count: result.degradedScenes, total: result.scenes.length }));
+                return;
+            }
+            toast.success(t('toast.replanDone', { count: result.scenes.length }));
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.replanFailed')).message),
+    });
+}
+
 export function useSetTypeface(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');
