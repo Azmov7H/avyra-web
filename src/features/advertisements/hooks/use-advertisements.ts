@@ -423,6 +423,20 @@ export function useSetVideoStyle(id: string) {
     });
 }
 
+export function useSetCaptionPosition(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: (captionPosition: 'below' | 'overlay') =>
+            advertisementsService.setCaptionPosition(id, captionPosition),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.captionPositionFailed')).message),
+    });
+}
+
 export function useCancelRender(id: string) {
     const queryClient = useQueryClient();
     return useMutation({
