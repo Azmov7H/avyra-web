@@ -1,6 +1,12 @@
 {
-    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
-      "metadata": {
+    "@dynamic": [
+        "voice.dialects.ar-EG",
+        "voice.dialects.ar-XA",
+        "voice.dialects.en-US",
+        "render.waiting.dispatch-off",
+        "render.waiting.dispatch-failed"
+    ],
+    "metadata": {
         "title": "Advertisements",
         "description": "Review and render project videos with content-aware motion."
     },
@@ -39,8 +45,8 @@
         "completed": "Completed",
         "failed": "Failed",
         "cancelled": "Cancelled",
-                "validating": "Validating the video",
-                "working": "In progress"
+        "validating": "Validating the video",
+        "working": "In progress"
     },
     "list": {
         "emptyTitle": "No advertisements yet",
@@ -198,28 +204,31 @@
         "speed": "Speed"
     },
     "render": {
-    "blockedGenerating": "A generation is still writing this video\u2019s composition. Start the render when it finishes; queued now, it would be refused as a changed composition.",
+        "blockedGenerating": "A generation is still writing this video’s composition. Start the render when it finishes; queued now, it would be refused as a changed composition.",
         "title": "Render",
         "description": "A separate worker captures frames, mixes narration and uploads the MP4 to Cloudinary.",
         "resolution": "Resolution",
         "captions": "Burn captions into the video",
-"captionsEstimatedTitle": "Captions on estimated timing",
-"captionsEstimated": "The captions in this video use estimated timing, not measured against the voice.",
-"drawNow": "Draw now without waiting",
-"aligningProgress": "{percent}% — {done} of {windows}",
-"aligningQueued": "The words are queued for measuring.",
-"aligningStarted": "The measurement has started.",
+        "captionsEstimatedTitle": "Captions on estimated timing",
+        "captionsEstimated": "The captions in this video use estimated timing, not measured against the voice.",
+        "drawNow": "Draw now without waiting",
+        "aligningProgress": "{percent}% — {done} of {windows}",
+        "aligningQueued": "The words are queued for measuring.",
+        "aligningStarted": "The measurement has started.",
         "onVideoText": "Draw the words over the picture",
-
         "styleLabel": "Animation style",
-        "style": { "images": "Slides of photographs", "animation": "Animated scenes", "hybrid": "Photographs and drawn scenes" },
+        "style": {
+            "images": "Slides of photographs",
+            "animation": "Animated scenes",
+            "hybrid": "Photographs and drawn scenes"
+        },
         "styleNeedsScenes": "This style has no drawn scenes for this ad yet. Generate the video again to draw it, or pick slides of photographs.",
         "typeface": "Typeface",
         "typefaceDefault": "Noto Sans Arabic",
         "typefaceTajawal": "Tajawal Black",
         "drawnInstead": "This video was drawn as {drawn}, because {reason}. Pick another style and render again if that is not what you wanted.",
         "drawnMotion": "a slideshow of photographs and captions",
-        "drawnScenes": "the explainer drawing", 
+        "drawnScenes": "the explainer drawing",
         "start": "Start render",
         "starting": "Queueing…",
         "active": "Active render: {status}",
@@ -281,7 +290,11 @@
         "waiting": {
             "dispatch-off": "Waiting for the render worker: automatic start is off on this deployment. Queued renders start within five minutes.",
             "dispatch-failed": "Waiting for the render worker: the last start attempt failed. Queued renders start within five minutes."
-        }
+        },
+        "blockedNoPermission": "You can watch this video but not render it. Ask the project owner to run it.",
+        "blockedNoComposition": "There is no composition to render yet. Generate the video first, then start the render.",
+        "startPending": "The request was sent and is waiting for the server. If the render has not started within a minute, reload the page and try again.",
+        "startError": "The render did not start: {message}"
     },
     "upgrade": {
         "title": "More renders available with a higher plan",
@@ -306,8 +319,8 @@
         "voiceFailed": "Could not update the narration source",
         "renderQueued": "Render queued",
         "renderFailed": "Could not start the render",
-            "typefaceFailed": "The typeface could not be saved.",
-            "styleFailed": "The video style could not be saved.",
+        "typefaceFailed": "The typeface could not be saved.",
+        "styleFailed": "The video style could not be saved.",
         "sceneUpdated": "Scene updated",
         "imagesRegenerated": "Scene images regenerated",
         "imagesFailed": "Could not regenerate the scene images",

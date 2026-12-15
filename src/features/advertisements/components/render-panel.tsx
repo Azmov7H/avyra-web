@@ -146,6 +146,19 @@ export function RenderPanel({
     const hasComposition = Boolean(detail.advertisement.compositionHash);
     const activeJob = job && isActiveRenderStatus(job.status) ? job : null;
     const generating = detail.advertisement.generating === true;
+    /**
+     * Why the start button cannot be pressed, named. Four different conditions used to produce one
+     * greyed button with no explanation, which is indistinguishable from a broken control: a person
+     * presses it, nothing happens, and there is nothing to report. The conditions themselves are
+     * unchanged; only the silence is.
+     */
+    const startBlockedReason = !canEdit
+        ? t('render.blockedNoPermission')
+        : !hasComposition
+          ? t('render.blockedNoComposition')
+          : generating
+            ? t('render.blockedGenerating')
+            : null;
 
     return (
         <Card>
@@ -315,11 +328,12 @@ export function RenderPanel({
                         // refused as COMPOSITION_CHANGED a moment later, which reads as a broken
                         // button rather than as "wait for the run".
                         disabled={!canEdit || !hasComposition || generating}
+                        blockedReason={startBlockedReason}
                         onConfirm={() => start.mutate({ resolution, captions, onVideoText })}
                     />
                 ) : null}
 
-                {start.error && !activeJob ? (
+                {start.error ? (
                     <Alert variant="destructive">
                         {/* The server says why a render cannot start, and its words are the only ones
                             a person can act on ("the uploaded voice-over needs speech analysis"), so

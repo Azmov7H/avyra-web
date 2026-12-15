@@ -19,6 +19,7 @@ export function RenderCostGate({
     pendingLabel,
     pending,
     disabled,
+    blockedReason,
     onConfirm,
     children,
 }: {
@@ -26,6 +27,12 @@ export function RenderCostGate({
     pendingLabel: string;
     pending: boolean;
     disabled: boolean;
+    /**
+     * Why the button cannot be pressed, in the user's words. A disabled control with no reason is
+     * the one thing a person cannot report and cannot work around, so every blocked state names
+     * itself under the button rather than looking like a dead control.
+     */
+    blockedReason?: string | null;
     onConfirm: () => void;
     children?: ReactNode;
 }) {
@@ -66,6 +73,16 @@ export function RenderCostGate({
                 </AlertDescription>
             </Alert>
             {children}
+            {blocked && blockedReason ? (
+                <p className="text-xs text-muted-foreground" role="status">
+                    {blockedReason}
+                </p>
+            ) : null}
+            {pending ? (
+                <p className="text-xs text-muted-foreground" role="status">
+                    {t('render.startPending')}
+                </p>
+            ) : null}
             {!confirming ? (
                 <Button className="h-10" disabled={blocked} onClick={() => setConfirming(true)}>
                     {label}

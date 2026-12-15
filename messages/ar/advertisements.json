@@ -1,6 +1,12 @@
 {
-    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
-      "metadata": {
+    "@dynamic": [
+        "voice.dialects.ar-EG",
+        "voice.dialects.ar-XA",
+        "voice.dialects.en-US",
+        "render.waiting.dispatch-off",
+        "render.waiting.dispatch-failed"
+    ],
+    "metadata": {
         "title": "فيديوهات متحركة",
         "description": "راجع مقاطع المشاريع وصيّرها بحركة تتكيف مع لغة المحتوى."
     },
@@ -39,8 +45,8 @@
         "completed": "مكتمل",
         "failed": "فاشل",
         "cancelled": "ملغي",
-                "validating": "التحقق من الفيديو",
-                "working": "قيد التنفيذ"
+        "validating": "التحقق من الفيديو",
+        "working": "قيد التنفيذ"
     },
     "list": {
         "emptyTitle": "لا توجد إعلانات بعد",
@@ -198,27 +204,30 @@
         "speed": "السرعة"
     },
     "render": {
-    "blockedGenerating": "التوليد لسه بيكتب كومبوزيشن الفيديو. ابدأ الرندر لما يخلص، لأن الرندر دلوقتي هيترفض لأن الكومبوزيشن اتغير.",
+        "blockedGenerating": "التوليد لسه بيكتب كومبوزيشن الفيديو. ابدأ الرندر لما يخلص، لأن الرندر دلوقتي هيترفض لأن الكومبوزيشن اتغير.",
         "title": "التصيير",
         "description": "يلتقط عامل مستقل الإطارات ويمزج التعليق ويرفع ملف MP4 إلى Cloudinary.",
         "captions": "اكتب الكابشن على الفيديو",
-"captionsEstimatedTitle": "الكابشن على توقيت تقريبي",
-"captionsEstimated": "الكابشن في الفيديو ده على توقيت تقريبي، مش مقيس على الصوت.",
-"drawNow": "ارسم الآن من غير انتظار",
-"aligningProgress": "{percent}% — {done} من {windows}",
-"aligningQueued": "الكلمات في الطريق للقياس.",
-"aligningStarted": "القياس بدأ على الصوت.",
+        "captionsEstimatedTitle": "الكابشن على توقيت تقريبي",
+        "captionsEstimated": "الكابشن في الفيديو ده على توقيت تقريبي، مش مقيس على الصوت.",
+        "drawNow": "ارسم الآن من غير انتظار",
+        "aligningProgress": "{percent}% — {done} من {windows}",
+        "aligningQueued": "الكلمات في الطريق للقياس.",
+        "aligningStarted": "القياس بدأ على الصوت.",
         "onVideoText": "اكتب النص على الفيديو",
-
         "styleLabel": "أسلوب الأنيميشن",
-        "style": { "images": "شرائح صور", "animation": "مشاهد متحركة", "hybrid": "صور ومشاهد مرسومة" },
+        "style": {
+            "images": "شرائح صور",
+            "animation": "مشاهد متحركة",
+            "hybrid": "صور ومشاهد مرسومة"
+        },
         "styleNeedsScenes": "الأسلوب ده لسه مالوش مشاهد مرسومة للإعلان ده. ولّد الفيديو تاني علشان يترسم، أو اختار شرائح صور.",
         "typeface": "الخط",
         "typefaceDefault": "Noto Sans Arabic",
         "typefaceTajawal": "تجوال بلاك",
         "drawnInstead": "الفيديو ده اترسم بأسلوب {drawn}، والسبب: {reason}. لو مش ده اللي كنت عايزه، اختار أسلوب تاني واعمل رندر تاني.",
         "drawnMotion": "شرائح صور وتعليقات",
-        "drawnScenes": "رسم الشرح", 
+        "drawnScenes": "رسم الشرح",
         "resolution": "الدقة",
         "start": "بدء التصيير",
         "starting": "جارٍ الإضافة للطابور…",
@@ -281,7 +290,11 @@
         "waiting": {
             "dispatch-off": "في انتظار عامل التصيير: التشغيل التلقائي متوقف على هذا النشر. يبدأ العامل المجدول التصييرات المنتظرة خلال خمس دقائق.",
             "dispatch-failed": "في انتظار عامل التصيير: فشلت آخر محاولة تشغيل. يبدأ العامل المجدول التصييرات المنتظرة خلال خمس دقائق."
-        }
+        },
+        "blockedNoPermission": "مش مسموح لك تعمل تصيير على الفيديو ده. اطلب من مالك المشروع يشغّله.",
+        "blockedNoComposition": "مفيش تركيب جاهز للتصيير لسه. ولّد الفيديو الأول، وبعدها ابدأ التصيير.",
+        "startPending": "الطلب اتبعت وبيستنى رد السيرفر. لو ما ابتداش التصيير بعد دقيقة، حدّث الصفحة وحاول تاني.",
+        "startError": "التصيير ما بدأش: {message}"
     },
     "upgrade": {
         "title": "المزيد من التصيير مع خطة أعلى",
@@ -306,8 +319,8 @@
         "voiceFailed": "تعذّر تحديث مصدر التعليق الصوتي",
         "renderQueued": "تمت إضافة التصيير إلى الطابور",
         "renderFailed": "تعذّر بدء التصيير",
-            "typefaceFailed": "مقدرناش نحفظ الخط.",
-            "styleFailed": "مقدرناش نحفظ أسلوب الفيديو.",
+        "typefaceFailed": "مقدرناش نحفظ الخط.",
+        "styleFailed": "مقدرناش نحفظ أسلوب الفيديو.",
         "sceneUpdated": "تم تحديث المشهد",
         "imagesRegenerated": "تم إعادة توليد صور المشاهد",
         "imagesFailed": "تعذّر إعادة توليد صور المشاهد",
