@@ -20,7 +20,7 @@ vi.mock('@/services/api-client', () => ({
     },
 }));
 
-type Call = [string, unknown?, { headers?: Record<string, string> }?];
+type Call = [string, unknown?, { headers?: Record<string, string>; timeout?: number }?];
 
 const envelope = <T>(data?: T) => ({
     success: true,
@@ -165,7 +165,7 @@ describe('advertisementsService', () => {
         await advertisementsService.startRender('ad-1', '720p');
 
         const [, , options] = mocks.post.mock.calls[0] as Call;
-        expect(options.timeout).toBe(90_000);
+        expect(options?.timeout).toBe(90_000);
     });
 
     it('stamps retries with their own idempotency key', async () => {
