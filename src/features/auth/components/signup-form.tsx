@@ -37,7 +37,7 @@ type SignupValues = z.infer<ReturnType<typeof registerSchema>> & {
  * T13's onboarding), validates on blur rather than per keystroke, and shows
  * real strength feedback backed by the one shared password policy.
  */
-export function SignupForm() {
+export function SignupForm({ social }: { social?: React.ReactNode } = {}) {
     // AR-026: every string on this card is the catalog's.
     const t = useTranslations('auth');
     const { mutate: register, isPending, error } = useRegister();
@@ -81,6 +81,7 @@ export function SignupForm() {
             subheading={t('signup.subheading')}
             title={t('signup.title')}
             description={t('signup.description')}
+            social={social}
             footer={
                 <p className="text-sm text-muted-foreground">
                     {t('signup.footerPrompt')}{' '}
@@ -109,7 +110,12 @@ export function SignupForm() {
             </p>
 
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                    aria-busy={isPending}
+                    noValidate
+                >
                     <div className="grid grid-cols-2 gap-4">
                         <FormField
                             control={form.control}
@@ -122,6 +128,7 @@ export function SignupForm() {
                                     <FormControl>
                                         <Input
                                             autoComplete="given-name"
+                                        disabled={isPending}
                                             placeholder={t('signup.firstNamePlaceholder')}
                                             className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                             {...field}
@@ -142,6 +149,7 @@ export function SignupForm() {
                                     <FormControl>
                                         <Input
                                             autoComplete="family-name"
+                                        disabled={isPending}
                                             placeholder={t('signup.lastNamePlaceholder')}
                                             className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                             {...field}
@@ -165,6 +173,7 @@ export function SignupForm() {
                                     <Input
                                         type="email"
                                         autoComplete="email"
+                                        disabled={isPending}
                                         placeholder={t('signup.emailPlaceholder')}
                                         className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                         {...field}
@@ -186,6 +195,7 @@ export function SignupForm() {
                                 <FormControl>
                                     <PasswordInput
                                         autoComplete="new-password"
+                                        disabled={isPending}
                                         placeholder="••••••••"
                                         className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                         {...field}
@@ -211,6 +221,7 @@ export function SignupForm() {
                                             onBlur={field.onBlur}
                                             name={field.name}
                                             ref={field.ref}
+                                            disabled={isPending}
                                             className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         />
                                     </FormControl>

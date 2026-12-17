@@ -10,9 +10,8 @@ export default function LoginPage() {
         <div className="space-y-4">
             {/* Providers the API can actually sign in with; nothing renders when
                 this deployment has no credentials. */}
-            <OAuthButtons />
             <Suspense>
-                <LoginForm />
+                <LoginForm social={<OAuthButtons />} />
             </Suspense>
         </div>
     );
