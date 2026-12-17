@@ -16,6 +16,7 @@ import { loginSchema } from '@/lib/auth-schemas';
 import { useLogin } from '../hooks/use-auth';
 import { mapAuthError } from '../lib/auth-error-map';
 import { authFormMessages } from '../lib/validation-messages';
+import { AuthBanner } from './auth-banner';
 import { AuthErrorAlert } from './auth-error-alert';
 import { AuthFormLayout } from './auth-form-layout';
 import { PasswordInput } from './password-input';
@@ -41,12 +42,13 @@ const SUCCESS_MESSAGE_KEYS = {
  * T12 decisions encoded here:
  * - No "remember me": the session cookie already lasts 7 days; extending it
  *   only widens the blast radius of a stolen device.
- * - No social login buttons: OAuth is its own card; dead buttons are worse
- *   than none.
+ * - Provider buttons come from the API's own provider list (see
+ *   OAuthButtons) and are passed in as `social`: a deployment without
+ *   credentials renders none rather than a dead button.
  * - Failed login is ALWAYS "Invalid email or password." — never a variant
  *   that confirms whether an account exists.
  */
-export function LoginForm() {
+export function LoginForm({ social }: { social?: React.ReactNode } = {}) {
     // AR-026: every string on this card is the catalog's.
     const t = useTranslations('auth');
     const searchParams = useSearchParams();
@@ -75,9 +77,16 @@ export function LoginForm() {
         ? t(`login.success.${SUCCESS_MESSAGE_KEYS[successKey as keyof typeof SUCCESS_MESSAGE_KEYS]}`)
         : null;
 
-    // The OAuth callback sends the browser back here with a code, never a token,
-    // so a failed provider sign-in is a message and nothing else.
-    const oauthFailed = searchParams.has('oauthError');
+    // The OAuth callback sends the browser back here with a reason code, never a
+    // token, so a provider sign-in that did not finish is a message and nothing
+    // else. A cancel at the provider is its own sentence: telling someone their
+    // sign-in "failed" when they simply closed the window reads like a fault.
+    const oauthErrorCode = searchParams.get('oauthError');
+    const oauthMessage = oauthErrorCode
+        ? oauthErrorCode === 'OAUTH_CANCELLED'
+            ? t('errors.oauthCancelled')
+            : t('errors.oauthFailed')
+        : null;
 
     // AUTH-05: a failed login always says the same thing — never a variant
     // that confirms whether an account exists.
@@ -93,6 +102,7 @@ export function LoginForm() {
             subheading={t('login.subheading')}
             title={t('login.title')}
             description={t('login.description')}
+            social={social}
             footer={
                 <p className="text-sm text-muted-foreground">
                     {t('login.footerPrompt')}{' '}
@@ -102,28 +112,29 @@ export function LoginForm() {
                 </p>
             }
         >
-            {oauthFailed ? (
-                <div
-                    role="alert"
-                    data-testid="login-oauth-error"
-                    className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            {oauthMessage ? (
+                <AuthBanner
+                    tone={oauthErrorCode === 'OAUTH_CANCELLED' ? 'info' : 'error'}
+                    testId="login-oauth-error"
+                    className="mb-4"
                 >
-                    {t('errors.oauthFailed')}
-                </div>
+                    {oauthMessage}
+                </AuthBanner>
             ) : null}
 
             {successMessage ? (
-                <div
-                    role="status"
-                    data-testid="login-success"
-                    className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-foreground"
-                >
+                <AuthBanner tone="success" testId="login-success" className="mb-4">
                     {successMessage}
-                </div>
+                </AuthBanner>
             ) : null}
 
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                    aria-busy={isPending}
+                    noValidate
+                >
                     <FormField
                         control={form.control}
                         name="email"
@@ -137,6 +148,7 @@ export function LoginForm() {
                                         type="email"
                                         autoComplete="email"
                                         placeholder="name@company.com"
+                                        disabled={isPending}
                                         className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                         {...field}
                                     />
@@ -165,6 +177,7 @@ export function LoginForm() {
                                 <FormControl>
                                     <PasswordInput
                                         autoComplete="current-password"
+                                        disabled={isPending}
                                         placeholder="••••••••"
                                         className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                         {...field}
