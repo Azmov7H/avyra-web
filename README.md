@@ -1,9 +1,14 @@
-# c0c-fr — AI Content Engine web app
+# Avyra, the AI content engine (`c0c-fr`)
 
-The Next.js frontend for the c0c content engine. Creators turn an idea into a
-script, thumbnail, audio and publishing plan; the app is the whole surface they
-touch — marketing pages, auth, dashboard, project workspace, planner and
-billing.
+Avyra is a content engine for video creators: an idea becomes a script, a thumbnail, an audio track and a publishing plan, and editors and designers join a project with their own roles.
+
+**Live:** https://avyra-an.vercel.app
+
+![Avyra landing page](docs/screenshots/landing-desktop-dark.png)
+
+![Sign in](docs/screenshots/auth-login-desktop-dark.png)
+
+The Next.js frontend for the engine. The app is the whole surface a creator touches: marketing pages, auth, dashboard, project workspace, planner and billing.
 
 The backend lives in the sibling repo `c0c-bake` (Express + MongoDB). This repo
 never talks to MongoDB, and the browser never talks to the backend directly:
