@@ -7,6 +7,12 @@ export interface UserProfile {
     plan: 'starter' | 'pro' | 'studio';
     role: 'user' | 'admin';
     createdAt: string;
+    /**
+     * Whether this account has a password the person chose. False for an account
+     * created by Google/GitHub, whose password was generated and never shown - the
+     * settings card uses it to ask for the confirmation that account can finish.
+     */
+    hasPassword?: boolean;
 }
 
 export interface UpdateProfileDTO {

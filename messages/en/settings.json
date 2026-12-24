@@ -49,7 +49,30 @@
     "sessionsTitle": "Sessions",
     "sessionsDescription": "Sign out of this device, or everywhere at once.",
     "signOut": "Sign out of this session",
-    "signOutAll": "Sign out everywhere"
+    "signOutAll": "Sign out everywhere",
+    "deleteAccount": {
+      "title": "Delete account",
+      "description": "Close your Avyra account for good. This cannot be undone.",
+      "deletesProjects": "Every project you own, and everything attached to it, is deleted.",
+      "deletesFiles": "Your images, audio and video files are removed from storage.",
+      "keepsTombstone": "The account itself is kept only as an empty record, with no name, email or password.",
+      "open": "Delete my account",
+      "warningTitle": "This is permanent",
+      "warningBody": "There is no undo and no recovery window. Download anything you want to keep first.",
+      "confirmLabel": "Type DELETE to confirm",
+      "passwordLabel": "Your password",
+      "emailLabel": "Your account email",
+      "emailHint": "You sign in with Google or GitHub, so confirm by typing the email on this account.",
+      "submit": "Delete my account",
+      "cancel": "Cancel",
+      "error": {
+        "fallback": "The account could not be deleted. Try again, and contact support if it keeps failing.",
+        "wrongPassword": "That password is not right. Nothing was deleted.",
+        "passwordRequired": "Type your password to delete the account.",
+        "emailRequired": "Type the email address on this account to delete it.",
+        "emailMismatch": "That is not the email on this account. Nothing was deleted."
+      }
+    }
   },
   "validation": {
     "firstNameRequired": "First name is required",

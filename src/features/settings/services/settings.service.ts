@@ -1,9 +1,35 @@
 import apiClient from '@/services/api-client';
+import { ApiError } from '@/lib/api-error';
 import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference, LinkedChannel, ChannelNarrationSettings } from '../types';
 import { ApiResponse } from '@/types';
 
 class SettingsService {
     private readonly baseUrl = '/users';
+
+    /**
+     * Close the account (BFF route, not the API client: the route owns the cookie
+     * clearing on success, and its refusals carry the code the card names).
+     *
+     * Which proof is sent depends on the account: the password for an account that
+     * has one, the account's own address for an account created by Google/GitHub.
+     */
+    async deleteAccount(proof: { password?: string; email?: string }): Promise<void> {
+        const response = await fetch('/api/auth/delete-account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...proof, confirm: 'DELETE' }),
+        });
+        if (response.ok) return;
+
+        const body = (await response.json().catch(() => null)) as
+            | { error?: { code?: string; message?: string } }
+            | null;
+        throw new ApiError({
+            code: body?.error?.code ?? 'DELETE_ACCOUNT_FAILED',
+            message: body?.error?.message ?? 'The account could not be closed.',
+            status: response.status,
+        });
+    }
 
     async getProfile(): Promise<UserProfile> {
         const response = await apiClient.get<ApiResponse<UserProfile>>(`${this.baseUrl}/profile`);

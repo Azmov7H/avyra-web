@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LocalizedDataState } from '@/components/shared/localized-data-state';
 import { useLogout, useLogoutAll } from '@/features/auth/hooks/use-auth';
 import { VideoStyleCard } from './video-style-card';
+import { DeleteAccountCard } from './delete-account-card';
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
 
 const VALID_TABS = ['profile', 'security'] as const;
@@ -256,6 +257,14 @@ export const SettingsDashboard = ({ defaultTab }: SettingsDashboardProps) => {
                                 </Button>
                             </CardContent>
                         </Card>
+
+                        {/* The card asks for the proof this account can give: the password
+                            for a password account, the typed address for one created by
+                            Google/GitHub, whose generated password nobody has seen. */}
+                        <DeleteAccountCard
+                            email={profile?.email ?? ''}
+                            hasPassword={profile?.hasPassword !== false}
+                        />
                     </TabsContent>
                 </div>
 
