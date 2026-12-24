@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useAuthStore } from '@/store/auth-store';
 import { settingsService } from '../services/settings.service';
 import { UpdateProfileDTO, BrandPreference, ChannelNarrationSettings } from '../types';
 import { toast } from '@/lib/toast';
@@ -147,6 +149,28 @@ export const useUnlinkChannel = () => {
         },
         onError: () => {
             toast.error(t('videoStyle.channel.failed'));
+        },
+    });
+};
+
+/**
+ * Close the account. On success the session is gone (the BFF cleared the cookies),
+ * so the local store is cleared and the person lands on the home page - not the
+ * settings screen of an account that no longer exists.
+ */
+export const useDeleteAccount = () => {
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    const logout = useAuthStore((state) => state.logout);
+
+    return useMutation({
+        mutationFn: (proof: { password?: string; email?: string }) =>
+            settingsService.deleteAccount(proof),
+        onSuccess: () => {
+            queryClient.clear();
+            logout();
+            router.push('/?deleted=1');
+            router.refresh();
         },
     });
 };

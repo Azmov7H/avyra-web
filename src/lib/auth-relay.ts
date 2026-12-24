@@ -32,7 +32,13 @@ export function createAuthReference(): string {
 
 export async function relayAuthRequest(
     path: string,
-    options: { body?: unknown; bearer?: string; timeoutMs?: number } = {}
+    options: {
+        body?: unknown;
+        bearer?: string;
+        timeoutMs?: number;
+        /** The T12 routes are POSTs; closing an account is the one DELETE. */
+        method?: 'POST' | 'DELETE';
+    } = {}
 ): Promise<RelayResult> {
     const { body, bearer, timeoutMs = 8000 } = options;
     const controller = new AbortController();
@@ -40,7 +46,7 @@ export async function relayAuthRequest(
 
     try {
         const response = await fetch(`${SERVER_API_URL}${path}`, {
-            method: 'POST',
+            method: options.method ?? 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
