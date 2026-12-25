@@ -13,6 +13,13 @@ export interface UserProfile {
      * settings card uses it to ask for the confirmation that account can finish.
      */
     hasPassword?: boolean;
+    /**
+     * Whether the provider proved identity recently enough for the typed-address
+     * deletion to be accepted. False until the person makes that round-trip.
+     */
+    canConfirmDeletionWithAddress?: boolean;
+    /** Provider ids the account signs in with, e.g. ['google']. */
+    signInProviders?: string[];
 }
 
 export interface UpdateProfileDTO {

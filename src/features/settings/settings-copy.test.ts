@@ -147,7 +147,11 @@ const SETTINGS_FLOOR: Catalog = {
             passwordRequired: 'Type your password to delete the account.',
             emailRequired: 'Type the email address on this account to delete it.',
             emailMismatch: 'That is not the email on this account. Nothing was deleted.',
+            reauthRequired: 'Confirm with {provider} first. The confirmation only lasts a few minutes.',
           },
+          reauthBody: 'Your account signs in with {provider}, so there is no password to confirm. Confirm it is you with {provider}, then come back and type the email on the account.',
+          reauthButton: 'Confirm with {provider}',
+          reauthRequired: 'Confirm with {provider} first. The confirmation only lasts a few minutes.',
         },
     },
     validation: {

@@ -16,6 +16,14 @@ interface DeleteAccountCardProps {
     /** The address on the account. Shown, and typed back, for a provider account. */
     email: string;
     /**
+     * Whether the provider proved this person's identity in the last few minutes. The
+     * backend refuses the typed address without it (REAUTH_REQUIRED), so the card asks
+     * for the round-trip first rather than offering a form that would be refused.
+     */
+    canConfirmDeletionWithAddress?: boolean;
+    /** The providers this account signs in with (`google`, `github`). */
+    signInProviders?: string[];
+    /**
      * Whether this account has a password the person chose. False for an account
      * created by Google/GitHub: its password was generated and never shown, so the
      * card asks for the confirmation that account can actually give - its own
@@ -35,13 +43,28 @@ interface DeleteAccountCardProps {
  *
  * Two steps always: the typed confirmation, then the proof. Neither alone deletes.
  */
-export function DeleteAccountCard({ email, hasPassword }: DeleteAccountCardProps) {
+const PROVIDER_LABELS: Record<string, string> = {
+    google: 'Google',
+    github: 'GitHub',
+};
+
+export function DeleteAccountCard({
+    email,
+    hasPassword,
+    canConfirmDeletionWithAddress = false,
+    signInProviders = [],
+}: DeleteAccountCardProps) {
     const t = useTranslations('settings');
     const { mutate: deleteAccount, isPending, error } = useDeleteAccount();
 
     const [open, setOpen] = React.useState(false);
     const [confirmation, setConfirmation] = React.useState('');
     const [proof, setProof] = React.useState('');
+
+    // The provider the account signs in with, which is what the round-trip goes through.
+    const provider = signInProviders[0] ?? 'google';
+    const providerLabel = PROVIDER_LABELS[provider] ?? provider;
+    const needsRoundTrip = !hasPassword && !canConfirmDeletionWithAddress;
 
     const confirmationMatches = confirmation.trim() === 'DELETE';
     const proofMatches = hasPassword ? proof.length > 0 : proof.trim().toLowerCase() === email.trim().toLowerCase();
@@ -55,9 +78,11 @@ export function DeleteAccountCard({ email, hasPassword }: DeleteAccountCardProps
               ? 'emailRequired'
               : failure?.code === 'PASSWORD_REQUIRED'
                 ? 'passwordRequired'
-                : failure?.status === 401
-                  ? 'wrongPassword'
-                  : 'fallback';
+                : failure?.code === 'REAUTH_REQUIRED'
+                  ? 'reauthRequired'
+                  : failure?.status === 401
+                    ? 'wrongPassword'
+                    : 'fallback';
     const failureMessage = failure ? t(`security.deleteAccount.error.${failureKey}`) : null;
 
     const submit = (event: React.FormEvent) => {
@@ -115,28 +140,43 @@ export function DeleteAccountCard({ email, hasPassword }: DeleteAccountCardProps
                             />
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="delete-account-proof">
-                                {hasPassword
-                                    ? t('security.deleteAccount.passwordLabel')
-                                    : t('security.deleteAccount.emailLabel')}
-                            </Label>
-                            <Input
-                                id="delete-account-proof"
-                                type={hasPassword ? 'password' : 'email'}
-                                value={proof}
-                                onChange={(event) => setProof(event.target.value)}
-                                placeholder={hasPassword ? undefined : email}
-                                autoComplete={hasPassword ? 'current-password' : 'off'}
-                                dir="ltr"
-                                className="h-11"
-                            />
-                            {!hasPassword && (
+                        {needsRoundTrip ? (
+                            <div className="space-y-3">
                                 <p className="text-sm text-muted-foreground">
-                                    {t('security.deleteAccount.emailHint')}
+                                    {t('security.deleteAccount.reauthBody', { provider: providerLabel })}
                                 </p>
-                            )}
-                        </div>
+                                <Button type="button" variant="outline" className="h-11" asChild>
+                                    <a
+                                        href={`/api/v1/auth/oauth/${provider}?returnTo=${encodeURIComponent('/settings?tab=security')}`}
+                                    >
+                                        {t('security.deleteAccount.reauthButton', { provider: providerLabel })}
+                                    </a>
+                                </Button>
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                <Label htmlFor="delete-account-proof">
+                                    {hasPassword
+                                        ? t('security.deleteAccount.passwordLabel')
+                                        : t('security.deleteAccount.emailLabel')}
+                                </Label>
+                                <Input
+                                    id="delete-account-proof"
+                                    type={hasPassword ? 'password' : 'email'}
+                                    value={proof}
+                                    onChange={(event) => setProof(event.target.value)}
+                                    placeholder={hasPassword ? undefined : email}
+                                    autoComplete={hasPassword ? 'current-password' : 'off'}
+                                    dir="ltr"
+                                    className="h-11"
+                                />
+                                {!hasPassword && (
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('security.deleteAccount.emailHint')}
+                                    </p>
+                                )}
+                            </div>
+                        )}
 
                         {failureMessage && (
                             <Alert variant="destructive">
@@ -145,6 +185,7 @@ export function DeleteAccountCard({ email, hasPassword }: DeleteAccountCardProps
                         )}
 
                         <div className="flex flex-wrap gap-3">
+                            {!needsRoundTrip && (
                             <Button type="submit" variant="destructive" className="h-11" disabled={!canSubmit}>
                                 {isPending ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -152,6 +193,7 @@ export function DeleteAccountCard({ email, hasPassword }: DeleteAccountCardProps
                                     t('security.deleteAccount.submit')
                                 )}
                             </Button>
+                            )}
                             <Button
                                 type="button"
                                 variant="ghost"
