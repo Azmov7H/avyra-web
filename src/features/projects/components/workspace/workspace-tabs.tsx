@@ -125,7 +125,11 @@ function WorkspaceTabsInner({ projectId, role, tab, onTabChange }: WorkspaceTabs
 
     return (
         <Tabs value={tab} onValueChange={handleTabChange}>
-            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
+            {/* Phones: let the strip wrap instead of scrolling sideways. Six labelled
+                tabs do not fit in 390px, and a sideways strip hid "Media library"
+                half off the edge with nothing saying it scrolled. From `sm` up
+                there is room for one row, so it stays a single scrolling line. */}
+            <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0 sm:flex-nowrap sm:overflow-x-auto">
                 <TabsTrigger value="assets" className="h-11 gap-2 px-4">
                     <LayoutGrid className="size-4" aria-hidden="true" />
                     {workspaceTabLabel(t, 'assets')}

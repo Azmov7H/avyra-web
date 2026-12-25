@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { ImageIcon } from 'lucide-react';
 
 import { useUrlLocale } from '@/i18n/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +10,11 @@ import type { Project } from '@/types';
 import { platformLabel } from '../lib/projects-labels';
 import { ProjectActions } from './project-actions';
 import { PlatformBadge, StatusBadge } from './project-badges';
+
+/** A single letter we can show as a placeholder without it looking like an artifact. */
+function hasLatinaInitial(title: string): boolean {
+    return /^[A-Za-z0-9]/.test(title.trim());
+}
 
 function ProjectThumbnail({ project }: { project: Project }) {
     const t = useTranslations('projects');
@@ -26,9 +32,16 @@ function ProjectThumbnail({ project }: { project: Project }) {
                 />
             ) : (
                 <div className="flex size-full items-center justify-center">
-                    <span className="font-display text-4xl font-black uppercase text-primary/30">
-                        {project.title.trim().charAt(0) || 'P'}
-                    </span>
+                    {hasLatinaInitial(project.title) ? (
+                        <span className="font-display text-4xl font-black uppercase text-primary/30">
+                            {project.title.trim().charAt(0)}
+                        </span>
+                    ) : (
+                        // An Arabic initial is often a bare stroke (ا، د، ر) and reads as a
+                        // broken image at card size, so a title we cannot abbreviate
+                        // legibly gets the icon instead.
+                        <ImageIcon className="size-8 text-primary/30" aria-hidden="true" />
+                    )}
                 </div>
             )}
             <div className="absolute start-3 top-3">

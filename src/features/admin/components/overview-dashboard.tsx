@@ -42,6 +42,14 @@ export interface OverviewDashboardProps {
     anomalies: OverviewAnomaly[];
     rangeValue: OverviewRangeValue;
     lastUpdatedAt: string;
+    /**
+     * True platform totals from the envelope's `meta`. Optional so a caller that
+     * only has a page (and every existing test) still renders; without them the
+     * KPI falls back to the page length, which is what it used to do.
+     */
+    totals?: { users: number; aiOperations: number };
+    /** The credit KPIs are a sum over the fetched accounts only. */
+    accountsTruncated?: boolean;
 }
 
 /**
@@ -64,11 +72,13 @@ export function OverviewDashboard(props: OverviewDashboardProps) {
         props.anomalies.length > 0;
 
     // KPI labels are literal catalog keys (i18n usage gate).
+    const totalUsers = props.totals?.users ?? props.users.length;
+    const totalAiOperations = props.totals?.aiOperations ?? props.aiOperations.length;
     const kpis: OverviewKpi[] = [
         { label: t('pages.overview.kpi.creditBalance'), value: String(creditBalance), permission: 'overview.financial.read', icon: TrendingUp },
         { label: t('pages.overview.kpi.pendingHolds'), value: String(pendingHolds), permission: 'overview.financial.read', icon: TrendingUp },
-        { label: t('pages.overview.kpi.users'), value: String(props.users.length), permission: 'users.read', icon: TrendingUp },
-        { label: t('pages.overview.kpi.aiRequests'), value: String(props.aiOperations.length), permission: 'ai.operations.read', icon: TrendingUp },
+        { label: t('pages.overview.kpi.users'), value: String(totalUsers), permission: 'users.read', icon: TrendingUp },
+        { label: t('pages.overview.kpi.aiRequests'), value: String(totalAiOperations), permission: 'ai.operations.read', icon: TrendingUp },
     ];
 
     const onRangeChange = (value: string) => {
@@ -111,6 +121,9 @@ export function OverviewDashboard(props: OverviewDashboardProps) {
             </p>
 
             <OverviewKpis me={me} kpis={kpis} />
+            {props.accountsTruncated ? (
+                <p className="text-xs text-muted-foreground">{t('pages.overview.accountsTruncated')}</p>
+            ) : null}
 
             <OverviewCharts
                 range={range}

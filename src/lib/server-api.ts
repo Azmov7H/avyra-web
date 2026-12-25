@@ -82,6 +82,26 @@ export async function serverGet<T>(path: string, params?: object): Promise<T> {
 }
 
 /**
+ * Paginated read: the page and the envelope's `meta` together.
+ *
+ * A count taken from a capped page is not a count. Any surface that shows a
+ * total (the admin overview KPIs) has to read `meta.total`, because the list
+ * itself stops at the requested limit and looks authoritative while it is
+ * short.
+ */
+export async function serverGetPage<T>(
+    path: string,
+    params?: object,
+): Promise<{ data: T; meta: { total?: number; page?: number; limit?: number } }> {
+    const body = await serverRequest<{ data: T; meta?: { total?: number; page?: number; limit?: number } }>(
+        path,
+        params,
+    );
+    const fallbackTotal = Array.isArray(body.data) ? body.data.length : 0;
+    return { data: body.data, meta: { ...body.meta, total: body.meta?.total ?? fallbackTotal } };
+}
+
+/**
  * Full-envelope read. Paginated list endpoints return `{success, data, meta}`,
  * and the client's `projectsService.getAll` hands that whole object to React
  * Query — so the prefetch must cache the same shape under the same key.
