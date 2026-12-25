@@ -13,3 +13,10 @@ overrides:
   # T21 audit gate (Dec 2026): ws <8.23.0 lets a peer exhaust memory with
   # unbounded automatic pong responses. 8.23.0 is the patched release.
   ws: 8.23.0
+  # Audit gate (25 Dec 2026): vite <8.3.7 lets a network-exposed dev server run
+  # code from a request (GHSA-p4f5-76q4-ffq7, critical) and es-toolkit <1.53.1
+  # compiles attacker-controlled options into executable source
+  # (GHSA-mc5p-3gj7-h877, high). Both patched releases are patch bumps inside
+  # the ranges the lockfile already uses.
+  vite: 8.3.7
+  es-toolkit: 1.53.1
