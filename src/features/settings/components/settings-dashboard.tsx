@@ -264,6 +264,8 @@ export const SettingsDashboard = ({ defaultTab }: SettingsDashboardProps) => {
                         <DeleteAccountCard
                             email={profile?.email ?? ''}
                             hasPassword={profile?.hasPassword !== false}
+                            canConfirmDeletionWithAddress={profile?.canConfirmDeletionWithAddress === true}
+                            signInProviders={profile?.signInProviders ?? []}
                         />
                     </TabsContent>
                 </div>

@@ -22,7 +22,12 @@ vi.mock('../hooks/use-settings', () => ({
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
-function renderCard(props: { email: string; hasPassword: boolean }) {
+function renderCard(props: {
+    email: string;
+    hasPassword: boolean;
+    canConfirmDeletionWithAddress?: boolean;
+    signInProviders?: string[];
+}) {
     return render(
         <NextIntlClientProvider locale="en" messages={{ settings: enSettings }}>
             <DeleteAccountCard {...props} />
@@ -52,7 +57,12 @@ describe('DeleteAccountCard', () => {
     });
 
     it('asks a provider-created account for its typed address, not a password', () => {
-        renderCard({ email: 'provider@example.com', hasPassword: false });
+        renderCard({
+            email: 'provider@example.com',
+            hasPassword: false,
+            canConfirmDeletionWithAddress: true,
+            signInProviders: ['google'],
+        });
         fireEvent.click(screen.getByRole('button', { name: /delete my account/i }));
 
         expect(screen.getByLabelText(/your account email/i)).toBeTruthy();
@@ -93,7 +103,12 @@ describe('DeleteAccountCard', () => {
     });
 
     it('closes a provider account with the address on the account, and only that address', () => {
-        renderCard({ email: 'provider@example.com', hasPassword: false });
+        renderCard({
+            email: 'provider@example.com',
+            hasPassword: false,
+            canConfirmDeletionWithAddress: true,
+            signInProviders: ['google'],
+        });
         fireEvent.click(screen.getByRole('button', { name: /delete my account/i }));
         fireEvent.change(screen.getByLabelText(/type delete to confirm/i), {
             target: { value: 'DELETE' },
@@ -119,10 +134,46 @@ describe('DeleteAccountCard', () => {
             message: 'That is not the email address on this account',
             status: 400,
         });
-        renderCard({ email: 'provider@example.com', hasPassword: false });
+        renderCard({
+            email: 'provider@example.com',
+            hasPassword: false,
+            canConfirmDeletionWithAddress: true,
+            signInProviders: ['google'],
+        });
         fireEvent.click(screen.getByRole('button', { name: /delete my account/i }));
 
         expect(screen.getByText(/that is not the email on this account/i)).toBeTruthy();
+    });
+
+    it('asks for the provider round-trip before offering the typed address', () => {
+        renderCard({
+            email: 'provider@example.com',
+            hasPassword: false,
+            canConfirmDeletionWithAddress: false,
+            signInProviders: ['google'],
+        });
+        fireEvent.click(screen.getByRole('button', { name: /delete my account/i }));
+
+        const confirm = screen.getByRole('link', { name: /confirm with google/i });
+        expect(confirm.getAttribute('href')).toContain('/api/v1/auth/oauth/google');
+        expect(confirm.getAttribute('href')).toContain('returnTo=%2Fsettings%3Ftab%3Dsecurity');
+        // The address form and the delete button are not offered yet: the backend
+        // would refuse them, so showing them would be a dead end.
+        expect(screen.queryByLabelText(/your account email/i)).toBeNull();
+        expect(screen.queryByRole('button', { name: /^delete my account$/i })).toBeNull();
+    });
+
+    it('names the provider the account actually signs in with', () => {
+        renderCard({
+            email: 'provider@example.com',
+            hasPassword: false,
+            canConfirmDeletionWithAddress: false,
+            signInProviders: ['github'],
+        });
+        fireEvent.click(screen.getByRole('button', { name: /delete my account/i }));
+
+        const confirm = screen.getByRole('link', { name: /confirm with github/i });
+        expect(confirm.getAttribute('href')).toContain('/api/v1/auth/oauth/github');
     });
 
     it('can be cancelled without sending anything', () => {
