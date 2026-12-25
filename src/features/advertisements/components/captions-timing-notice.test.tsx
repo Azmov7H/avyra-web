@@ -16,11 +16,15 @@ const analysis = (wordTimingSource: AudioAnalysis['wordTimingSource']): AudioAna
     wordTimingSource,
 });
 
+// Which catalog to load is a technical switch, not copy chosen by locale: a record lookup says
+// that once, and the i18n rule does not have to be told about it.
+const CATALOGS = { ar: arAdvertisements, en: enAdvertisements } as const;
+
 const renderNotice = (value: AudioAnalysis | null, locale: 'en' | 'ar' = 'en') =>
     render(
         <NextIntlClientProvider
             locale={locale}
-            messages={{ advertisements: locale === 'ar' ? arAdvertisements : enAdvertisements }}
+            messages={{ advertisements: CATALOGS[locale] }}
         >
             <CaptionsTimingNotice analysis={value} />
         </NextIntlClientProvider>
