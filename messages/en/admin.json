@@ -270,6 +270,7 @@
       "retry": "Try again"
     },
     "overview": {
+      "accountsTruncated": "Credit totals cover the first 200 accounts.",
       "title": "Overview",
       "ranges": {
         "24h": "Last 24 hours",
