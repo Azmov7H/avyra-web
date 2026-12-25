@@ -342,7 +342,14 @@ export const advertisementsService = {
                 // A start that never answers leaves the panel pending forever: the button stays
                 // disabled, nothing is said, and the next attempt is swallowed. A deadline turns
                 // that into a visible failure the person can retry.
-                timeout: 90_000,
+                //
+                // The deadline has to sit above the server's own ceiling, not below it. Starting a
+                // render searches the photograph library, prepares the plan and draws the scenes the
+                // library cannot answer, and the server's planner ceiling alone is 290 s; a 90 s
+                // deadline cut the request off while the server was still working, so the job was
+                // never created and the panel said "signal timed out" for a film that was never
+                // attempted. Ten minutes clears that ceiling with room for the provider retries.
+                timeout: 600_000,
             }
         );
         return unwrap(response.data, null as unknown as RenderStartResult);
