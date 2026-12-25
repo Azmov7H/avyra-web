@@ -12,10 +12,18 @@ export const scenesPlanSummary = (
         | undefined
 ): { count: number; kinds: string } | null => {
     if (!plan || plan.sceneCount === 0) return null;
+    // One scene, one label. Counting every component made the line add up to more than the film: a
+    // scene carrying two kinetic rows and a figure was counted three times, and the numbers beside
+    // "16 scenes" summed to 22, which reads as a plan that contradicts itself. The label a scene
+    // gets is the medium that carries it - its first drawn component, or kinetic when words are all
+    // it has. "no drawing" is said plainly rather than "nothing": a scene with no drawn component
+    // still has the photograph behind it, and calling that nothing was the other half of the
+    // confusion.
     const counts = new Map<string, number>();
     for (const scene of plan.scenes) {
-        const kinds = scene.components.length > 0 ? scene.components : ['nothing'];
-        for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+        const drawn = scene.components.filter((kind) => kind !== 'kinetic');
+        const label = drawn[0] ?? (scene.components.length > 0 ? 'kinetic' : 'no drawing');
+        counts.set(label, (counts.get(label) ?? 0) + 1);
     }
     const kinds = [...counts.entries()]
         .sort((a, b) => b[1] - a[1])

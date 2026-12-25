@@ -26,11 +26,27 @@ describe('scenesPlanSummary', () => {
         expect(line).toEqual({ count: 9, kinds: 'kinetic 7 · figure 2' });
     });
 
-    it('reports a scene that draws nothing as nothing, because that is what it draws', () => {
+    it('says a scene with no drawn component plainly, and counts each scene once', () => {
         const line = scenesPlanSummary({
             sceneCount: 2,
             scenes: [{ components: [] }, { components: ['board'] }],
         });
-        expect(line?.kinds).toBe('nothing 1 · board 1');
+        expect(line?.kinds).toBe('no drawing 1 · board 1');
+    });
+
+    it('gives a scene one label even when it carries several components', () => {
+        // The line that read "16 scenes - kinetic 12 - nothing 8 - figure 2" summed to 22 because
+        // every component was counted as if it were a scene.
+        const line = scenesPlanSummary({
+            sceneCount: 3,
+            scenes: [
+                { components: ['kinetic', 'kinetic'] },
+                { components: ['figure', 'kinetic'] },
+                { components: [] },
+            ],
+        });
+        expect(line?.kinds).toBe('kinetic 1 · figure 1 · no drawing 1');
+        const total = (line?.kinds ?? '').split(' · ').reduce((sum, part) => sum + Number(part.split(' ').pop()), 0);
+        expect(total).toBe(3);
     });
 });
