@@ -1,6 +1,26 @@
 {
-  "@dynamic": ["pages.preparations.kinds.script", "pages.preparations.kinds.voiceover", "pages.preparations.kinds.music", "pages.preparations.kinds.images", "pages.preparations.kinds.sfx", "pages.preparations.kinds.seo"],
-    "@unused": [
+  "@dynamic": [
+    "pages.preparations.kinds.script",
+    "pages.preparations.kinds.voiceover",
+    "pages.preparations.kinds.music",
+    "pages.preparations.kinds.images",
+    "pages.preparations.kinds.sfx",
+    "pages.preparations.kinds.seo",
+    "errors.STEP_UP_REQUIRED",
+    "errors.SAME_ORIGIN_REQUIRED",
+    "errors.PERMISSION_DENIED",
+    "errors.FORBIDDEN",
+    "errors.UNAUTHORIZED",
+    "errors.RATE_LIMITED",
+    "errors.NOT_FOUND",
+    "errors.CONFLICT",
+    "errors.BAD_REQUEST",
+    "errors.IDEMPOTENCY_KEY_REQUIRED",
+    "errors.UPSTREAM_UNAVAILABLE",
+    "errors.unknownCode",
+    "errors.generic"
+  ],
+  "@unused": [
     "groups.overview",
     "groups.customers",
     "groups.ai",
@@ -93,19 +113,39 @@
     "generic": "The action failed. Try again."
   },
   "components": {
-    "idCell": { "copy": "Copy id", "copied": "Copied" },
-    "maskedValue": { "hidden": "Value is hidden — requires permission" },
-    "anomalyCard": { "link": "View user", "balance": "balance" },
-    "instanceMetricsNote": { "label": "since instance start · {since}" },
-    "auditDiff": { "field": "Field", "before": "Before", "after": "After" },
+    "idCell": {
+      "copy": "Copy id",
+      "copied": "Copied"
+    },
+    "maskedValue": {
+      "hidden": "Value is hidden — requires permission"
+    },
+    "anomalyCard": {
+      "link": "View user",
+      "balance": "balance"
+    },
+    "instanceMetricsNote": {
+      "label": "since instance start · {since}"
+    },
+    "auditDiff": {
+      "field": "Field",
+      "before": "Before",
+      "after": "After"
+    },
     "stepUpPrompt": {
       "password": "Password",
       "confirm": "Confirm",
       "invalid": "Password is incorrect — try again",
       "hint": "Confirm with your password. This confirms the sensitive action."
     },
-    "reasonField": { "label": "Reason", "placeholder": "Why are you doing this?" },
-    "adminActionDialog": { "cancel": "Cancel", "submitting": "Running…" },
+    "reasonField": {
+      "label": "Reason",
+      "placeholder": "Why are you doing this?"
+    },
+    "adminActionDialog": {
+      "cancel": "Cancel",
+      "submitting": "Running…"
+    },
     "dangerConfirmDialog": {
       "typeLabel": "Type the target value to confirm",
       "mismatch": "Type exactly what you typed above — no match yet"
@@ -115,7 +155,7 @@
     "actions": {
       "reasonLabel": "Reason",
       "stepUpExpired": "Your confirmation expired before the action finished. Enter your password again and it will resend with everything you typed.",
-        "reasonTooShort": "Write at least 10 characters.",
+      "reasonTooShort": "Write at least 10 characters.",
       "failed": "The action failed. Try again.",
       "quotaReset": {
         "button": "Reset",
@@ -300,22 +340,22 @@
         "resets": "Resets"
       },
       "grant": {
-      "button": "Grant credits",
-      "title": "Grant credits",
-      "description": "Add credits to one account. The movement is written to the credit ledger and the audit log.",
-      "consequence": "The credits are spendable as soon as they land, and this screen cannot take them back.",
-      "userLabel": "Account",
-      "userPlaceholder": "Choose an account",
-      "userLoading": "Loading accounts...",
-      "retry": "Try again",
-      "userLoadFailed": "The accounts could not be loaded: {message}",
-      "chooseUser": "Choose an account first.",
-      "amountLabel": "Amount",
-      "amountHint": "Whole credits, at least 1.",
-      "amountInvalid": "Enter a whole number of credits, at least 1.",
-      "confirm": "Grant credits",
-      "success": "Granted {amount} credits. New balance: {balance}.",
-      "successFallback": "Credits granted."
+        "button": "Grant credits",
+        "title": "Grant credits",
+        "description": "Add credits to one account. The movement is written to the credit ledger and the audit log.",
+        "consequence": "The credits are spendable as soon as they land, and this screen cannot take them back.",
+        "userLabel": "Account",
+        "userPlaceholder": "Choose an account",
+        "userLoading": "Loading accounts...",
+        "retry": "Try again",
+        "userLoadFailed": "The accounts could not be loaded: {message}",
+        "chooseUser": "Choose an account first.",
+        "amountLabel": "Amount",
+        "amountHint": "Whole credits, at least 1.",
+        "amountInvalid": "Enter a whole number of credits, at least 1.",
+        "confirm": "Grant credits",
+        "success": "Granted {amount} credits. New balance: {balance}.",
+        "successFallback": "Credits granted."
       }
     },
     "subscriptions": {
@@ -466,7 +506,11 @@
     },
     "users": {
       "title": "Users",
-      "filters": { "search": "Search users", "role": "Role", "all": "All roles" },
+      "filters": {
+        "search": "Search users",
+        "role": "Role",
+        "all": "All roles"
+      },
       "columns": {
         "user": "User",
         "role": "Role",
@@ -486,7 +530,9 @@
         "changeRole": "Change role",
         "delete": "Delete"
       },
-      "list": { "noUsers": "No users match your filters" },
+      "list": {
+        "noUsers": "No users match your filters"
+      },
       "detail": {
         "usage": "Usage",
         "plan": "Plan",
