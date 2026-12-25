@@ -1,6 +1,26 @@
 {
-  "@dynamic": ["pages.preparations.kinds.script", "pages.preparations.kinds.voiceover", "pages.preparations.kinds.music", "pages.preparations.kinds.images", "pages.preparations.kinds.sfx", "pages.preparations.kinds.seo"],
-    "@unused": [
+  "@dynamic": [
+    "pages.preparations.kinds.script",
+    "pages.preparations.kinds.voiceover",
+    "pages.preparations.kinds.music",
+    "pages.preparations.kinds.images",
+    "pages.preparations.kinds.sfx",
+    "pages.preparations.kinds.seo",
+    "errors.STEP_UP_REQUIRED",
+    "errors.SAME_ORIGIN_REQUIRED",
+    "errors.PERMISSION_DENIED",
+    "errors.FORBIDDEN",
+    "errors.UNAUTHORIZED",
+    "errors.RATE_LIMITED",
+    "errors.NOT_FOUND",
+    "errors.CONFLICT",
+    "errors.BAD_REQUEST",
+    "errors.IDEMPOTENCY_KEY_REQUIRED",
+    "errors.UPSTREAM_UNAVAILABLE",
+    "errors.unknownCode",
+    "errors.generic"
+  ],
+  "@unused": [
     "groups.overview",
     "groups.customers",
     "groups.ai",
@@ -93,19 +113,39 @@
     "generic": "تعذّر تنفيذ الإجراء. حاول مرة أخرى."
   },
   "components": {
-    "idCell": { "copy": "انسخ المعرّف", "copied": "تم النسخ" },
-    "maskedValue": { "hidden": "القيمة مخفية — تتطلب صلاحية" },
-    "anomalyCard": { "link": "عرض المستخدم", "balance": "الرصيد" },
-    "instanceMetricsNote": { "label": "منذ بدء الحدث · {since}" },
-    "auditDiff": { "field": "الحقل", "before": "قبل", "after": "بعد" },
+    "idCell": {
+      "copy": "انسخ المعرّف",
+      "copied": "تم النسخ"
+    },
+    "maskedValue": {
+      "hidden": "القيمة مخفية — تتطلب صلاحية"
+    },
+    "anomalyCard": {
+      "link": "عرض المستخدم",
+      "balance": "الرصيد"
+    },
+    "instanceMetricsNote": {
+      "label": "منذ بدء الحدث · {since}"
+    },
+    "auditDiff": {
+      "field": "الحقل",
+      "before": "قبل",
+      "after": "بعد"
+    },
     "stepUpPrompt": {
       "password": "كلمة المرور",
       "confirm": "تأكيد",
       "invalid": "كلمة المرور غير صحيحة — حاول مرة أخرى",
       "hint": "أكد بكلمة مرورك. هذا يؤكد الإجراء الحساس."
     },
-    "reasonField": { "label": "السبب", "placeholder": "لماذا تقوم بذلك؟" },
-    "adminActionDialog": { "cancel": "إلغاء", "submitting": "جارٍ التنفيذ…" },
+    "reasonField": {
+      "label": "السبب",
+      "placeholder": "لماذا تقوم بذلك؟"
+    },
+    "adminActionDialog": {
+      "cancel": "إلغاء",
+      "submitting": "جارٍ التنفيذ…"
+    },
     "dangerConfirmDialog": {
       "typeLabel": "اكتب القيمة المستهدفة للتأكيد",
       "mismatch": "اكتب بدقة ما كتبته أعلاه — لا تطابق بعد"
@@ -115,7 +155,7 @@
     "actions": {
       "reasonLabel": "السبب",
       "stepUpExpired": "انتهت صلاحية التأكيد قبل إتمام العملية. أدخل كلمة المرور مرة أخرى وسيُعاد الإرسال ببياناتك كما هي.",
-        "reasonTooShort": "اكتب 10 أحرف على الأقل.",
+      "reasonTooShort": "اكتب 10 أحرف على الأقل.",
       "failed": "فشل الإجراء. حاول مرة أخرى.",
       "quotaReset": {
         "button": "إعادة ضبط",
@@ -300,22 +340,22 @@
         "resets": "يُجدَّد"
       },
       "grant": {
-      "button": "إضافة نقاط",
-      "title": "إضافة نقاط",
-      "description": "أضف نقاطًا لحساب واحد. تُسجَّل الحركة في سجل النقاط وسجل المراجعة.",
-      "consequence": "تصبح النقاط قابلة للاستخدام فور إضافتها، ولا يمكن التراجع عنها من هذه الشاشة.",
-      "userLabel": "الحساب",
-      "userPlaceholder": "اختر حسابًا",
-      "userLoading": "جارٍ تحميل الحسابات...",
-      "retry": "إعادة المحاولة",
-      "userLoadFailed": "تعذّر تحميل الحسابات: {message}",
-      "chooseUser": "اختر حسابًا أولًا.",
-      "amountLabel": "العدد",
-      "amountHint": "عدد صحيح من النقاط، 1 على الأقل.",
-      "amountInvalid": "أدخل عددًا صحيحًا من النقاط، 1 على الأقل.",
-      "confirm": "إضافة النقاط",
-      "success": "تمت إضافة {amount} نقطة. الرصيد الجديد: {balance}.",
-      "successFallback": "تمت إضافة النقاط."
+        "button": "إضافة نقاط",
+        "title": "إضافة نقاط",
+        "description": "أضف نقاطًا لحساب واحد. تُسجَّل الحركة في سجل النقاط وسجل المراجعة.",
+        "consequence": "تصبح النقاط قابلة للاستخدام فور إضافتها، ولا يمكن التراجع عنها من هذه الشاشة.",
+        "userLabel": "الحساب",
+        "userPlaceholder": "اختر حسابًا",
+        "userLoading": "جارٍ تحميل الحسابات...",
+        "retry": "إعادة المحاولة",
+        "userLoadFailed": "تعذّر تحميل الحسابات: {message}",
+        "chooseUser": "اختر حسابًا أولًا.",
+        "amountLabel": "العدد",
+        "amountHint": "عدد صحيح من النقاط، 1 على الأقل.",
+        "amountInvalid": "أدخل عددًا صحيحًا من النقاط، 1 على الأقل.",
+        "confirm": "إضافة النقاط",
+        "success": "تمت إضافة {amount} نقطة. الرصيد الجديد: {balance}.",
+        "successFallback": "تمت إضافة النقاط."
       }
     },
     "subscriptions": {
@@ -466,7 +506,11 @@
     },
     "users": {
       "title": "المستخدمون",
-      "filters": { "search": "ابحث في المستخدمين", "role": "الدور", "all": "كل الأدوار" },
+      "filters": {
+        "search": "ابحث في المستخدمين",
+        "role": "الدور",
+        "all": "كل الأدوار"
+      },
       "columns": {
         "user": "المستخدم",
         "role": "الدور",
@@ -486,7 +530,9 @@
         "changeRole": "تغيير الدور",
         "delete": "حذف"
       },
-      "list": { "noUsers": "لا يوجد مستخدمون يطابقون عوامل التصفية" },
+      "list": {
+        "noUsers": "لا يوجد مستخدمون يطابقون عوامل التصفية"
+      },
       "detail": {
         "usage": "الاستهلاك",
         "plan": "الخطة",
