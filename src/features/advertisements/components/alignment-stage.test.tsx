@@ -18,11 +18,15 @@ const job = (over: Partial<AlignmentJobView> = {}): AlignmentJobView => ({
     ...over,
 });
 
+// Which catalog to load is a technical switch, not copy chosen by locale: a record lookup says
+// that once, and the i18n rule does not have to be told about it.
+const CATALOGS = { ar: arAdvertisements, en: enAdvertisements } as const;
+
 const renderStage = (value: AlignmentJobView | null, locale: 'ar' | 'en' = 'en') =>
     render(
         <NextIntlClientProvider
             locale={locale}
-            messages={{ advertisements: locale === 'ar' ? arAdvertisements : enAdvertisements }}
+            messages={{ advertisements: CATALOGS[locale] }}
         >
             <AlignmentStage alignment={value} />
         </NextIntlClientProvider>
