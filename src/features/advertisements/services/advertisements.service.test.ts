@@ -165,7 +165,7 @@ describe('advertisementsService', () => {
         await advertisementsService.startRender('ad-1', '720p');
 
         const [, , options] = mocks.post.mock.calls[0] as Call;
-        expect(options?.timeout).toBe(90_000);
+        expect(options?.timeout).toBe(600_000);
     });
 
     it('stamps retries with their own idempotency key', async () => {

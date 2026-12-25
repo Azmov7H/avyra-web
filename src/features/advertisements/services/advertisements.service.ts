@@ -367,7 +367,7 @@ export const advertisementsService = {
     ): Promise<{ planned: boolean; scenes: Array<{ id: string; kinds: string[]; degraded: boolean }>; degradedScenes: number; reason: string | null }> => {
         const response = await apiClient.post<
             ApiEnvelope<{ planned: boolean; scenes: Array<{ id: string; kinds: string[]; degraded: boolean }>; degradedScenes: number; reason: string | null }>
-        >(`/advertisements/${id}/video/plan`, {}, { timeout: 90_000 });
+        >(`/advertisements/${id}/video/plan`, {}, { timeout: 600_000 });
         return unwrap(response.data, { planned: false, scenes: [], degradedScenes: 0, reason: null });
     },
 
