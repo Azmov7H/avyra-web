@@ -170,7 +170,7 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
             {failure ? (
                 <span
                     id="generate-failure"
-                    className="flex max-w-72 flex-wrap items-center gap-2 text-xs text-destructive"
+                    className="flex basis-full flex-wrap items-center gap-2 text-xs text-destructive sm:basis-auto sm:max-w-72"
                     role="alert"
                 >
                     {failure}
@@ -188,7 +188,7 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
             {preparationState ? (
                 <span
                     id="generate-preparation-state"
-                    className="max-w-40 text-xs text-muted-foreground"
+                    className="basis-full text-xs text-muted-foreground sm:max-w-40 sm:basis-auto"
                     role={stateRole}
                 >
                     {preparationState}

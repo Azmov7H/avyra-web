@@ -125,40 +125,70 @@ function WorkspaceTabsInner({ projectId, role, tab, onTabChange }: WorkspaceTabs
 
     return (
         <Tabs value={tab} onValueChange={handleTabChange}>
-            {/* Phones: let the strip wrap instead of scrolling sideways. Six labelled
-                tabs do not fit in 390px, and a sideways strip hid "Media library"
-                half off the edge with nothing saying it scrolled. From `sm` up
-                there is room for one row, so it stays a single scrolling line. */}
-            <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0 sm:flex-nowrap sm:overflow-x-auto">
-                <TabsTrigger value="assets" className="h-11 gap-2 px-4">
+            {/* Phones: icons only. Seven labelled tabs do not fit in 390px and both
+                other ways out were worse — a sideways strip hid "Media library" half
+                off the edge, and wrapping rows overflowed the list's own 36px height
+                and collided with the content below it. Icon-only fits one row, with
+                the accessible name kept on each trigger; from `sm` up the labels come
+                back and the strip scrolls only if it still needs to. */}
+            <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
+                <TabsTrigger
+                    value="assets"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'assets')}
+                >
                     <LayoutGrid className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'assets')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'assets')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="content" className="h-11 gap-2 px-4">
+                <TabsTrigger
+                    value="content"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'content')}
+                >
                     <FileText className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'content')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'content')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="media" className="h-11 gap-2 px-4">
+                <TabsTrigger
+                    value="media"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'media')}
+                >
                     <ImageIcon className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'media')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'media')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="audio" className="h-11 gap-2 px-4">
+                <TabsTrigger
+                    value="audio"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'audio')}
+                >
                     <Volume2 className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'audio')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'audio')}</span>
                 </TabsTrigger>
                 {/* P11.3: the Preview stage — a read-only assembly of what the
                     project has. WP1 keeps it review-only. */}
-                <TabsTrigger value="preview" className="h-11 gap-2 px-4">
+                <TabsTrigger
+                    value="preview"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'preview')}
+                >
                     <Eye className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'preview')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'preview')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="members" className="h-11 gap-2 px-4">
+                <TabsTrigger
+                    value="members"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'members')}
+                >
                     <Users className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'members')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'members')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="activity" className="h-11 gap-2 px-4">
+                <TabsTrigger
+                    value="activity"
+                    className="h-11 gap-2 px-3 sm:px-4"
+                    aria-label={workspaceTabLabel(t, 'activity')}
+                >
                     <Activity className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'activity')}
+                    <span className="hidden sm:inline">{workspaceTabLabel(t, 'activity')}</span>
                 </TabsTrigger>
             </TabsList>
 
