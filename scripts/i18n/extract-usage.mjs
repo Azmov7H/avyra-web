@@ -167,12 +167,26 @@ function keyCalls(source, variable) {
         }
         const argument = source.slice(start, index + 1);
         if (!argument.includes('?')) continue;
-        for (const arm of argument.matchAll(/[?:]\s*(['"])([A-Za-z0-9_.]+)\1/g)) {
+        for (const arm of argument.matchAll(/[?:]\s*(['"])((?:[a-z][\w]*)\.[\w.$-]+)\1/g)) {
             keys.push(arm[2]);
         }
     }
     return { keys, dynamic };
 }
+
+/**
+ * Keys that must stay visible whatever the rules learn.
+ *
+ * Each has no reader today. A rule broad enough to swallow one of them would turn the gate green by
+ * hiding evidence, so the script fails on that rather than on the key: the four stay problems until
+ * they are traced, and a future exemption that reaches them is reported as too broad.
+ */
+const MUST_STAY_VISIBLE = [
+    'advertisements.composition.scriptRequired',
+    'advertisements.render.failed',
+    'advertisements.render.startError',
+    'settings.security.deleteAccount.reauthRequired',
+];
 
 const problems = [];
 const warnings = [];
@@ -180,6 +194,10 @@ const usage = new Map(); // namespace → Set of used keys
 const dynamicCalls = [];
 /** namespace → the literal prefixes a key can be reached by through a template literal. */
 const dynamicPrefixes = new Map();
+/** Keys a function returns as a literal. Catalog keys are namespace-relative, and so is the literal. */
+const returnedKeys = new Set();
+/** The prefixes a function returns as a template. */
+const returnedPrefixes = new Set();
 
 for (const file of sourceFiles(SRC_DIR)) {
     const source = readFileSync(file, 'utf8');
@@ -190,6 +208,27 @@ for (const file of sourceFiles(SRC_DIR)) {
     for (const [variable, namespace] of bindings) {
         if (!byVariable.has(variable)) byVariable.set(variable, []);
         if (!byVariable.get(variable).includes(namespace)) byVariable.get(variable).push(namespace);
+    }
+
+    // A key built by a function and passed to t() somewhere else: `return 'render.failureAction.retry'`
+    // or `return \`render.failureReason.${known}\``. The call site sees only a variable, so the
+    // reference has to be found where the key is made. Only a returned key-shaped literal counts -
+    // a string that merely looks like one is not a reference.
+    for (const statement of source.matchAll(/\breturn\b([^;]*);/g)) {
+        const expression = statement[1];
+        for (const template of expression.matchAll(/`([^`]*)`/g)) {
+            const text = template[1];
+            const dollar = text.indexOf('${');
+            if (dollar >= 0) {
+                const prefix = text.slice(0, dollar);
+                if (prefix.includes('.')) returnedPrefixes.add(prefix);
+            } else if (/^[a-z][\w]*\.[\w.$-]+$/.test(text)) {
+                returnedKeys.add(text);
+            }
+        }
+        for (const literal of expression.matchAll(/(['"])((?:[a-z][\w]*)\.[\w.$-]+)\1/g)) {
+            returnedKeys.add(literal[2]);
+        }
     }
 
     for (const [variable, namespaces] of byVariable) {
@@ -241,6 +280,14 @@ for (const namespace of namespaces(ROOT_LOCALE)) {
     const prefixes = dynamicPrefixes.get(namespace) ?? new Set();
     for (const key of Object.keys(catalog)) {
         if (used.has(key) || marked.has(key)) continue;
+        if (returnedKeys.has(key)) continue;
+        const returnedPrefix = [...returnedPrefixes].find((candidate) => key.startsWith(candidate));
+        if (returnedPrefix) {
+            warnings.push(
+                `${namespace}.${key} is reached through a key a function returns ("${returnedPrefix}\${…}") — it cannot be checked statically`
+            );
+            continue;
+        }
         const prefix = [...prefixes].find((candidate) => key.startsWith(candidate));
         if (prefix) {
             warnings.push(
@@ -264,6 +311,19 @@ for (const call of dynamicCalls) {
     warnings.push(
         `${call.file}: a dynamic key is built for "${call.namespace}" (${call.key}) — it cannot be checked`
     );
+}
+
+// The guard on the rules themselves. A key with no reader that stops being reported means a rule
+// above reached it, and a rule that reaches it would reach dead keys in general.
+for (const guarded of MUST_STAY_VISIBLE) {
+    const namespace = guarded.split('.')[0];
+    const key = guarded.slice(namespace.length + 1);
+    if (!(key in flatten(readCatalog(ROOT_LOCALE, namespace)))) continue;
+    if (!problems.some((problem) => problem.startsWith(`${guarded} `))) {
+        problems.push(
+            `${guarded} is in the catalog, has no reader, and a rule has exempted it — that rule is too broad`
+        );
+    }
 }
 
 if (problems.length > 0) {
