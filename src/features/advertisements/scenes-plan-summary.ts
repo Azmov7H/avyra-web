@@ -9,7 +9,13 @@ export const scenesPlanSummary = (
     plan:
         | { sceneCount: number; scenes: Array<{ components: string[] }> }
         | null
-        | undefined
+        | undefined,
+    /**
+     * What to call a kind on screen. The kinds are the engine's own names, which are English and
+     * mean nothing to a person reading the page in Arabic; the caller supplies the words. The
+     * default keeps them as they are, so a caller that only counts still gets a line.
+     */
+    labelKind: (kind: string) => string = (kind) => kind
 ): { count: number; kinds: string } | null => {
     if (!plan || plan.sceneCount === 0) return null;
     // One scene, one label. Counting every component made the line add up to more than the film: a
@@ -27,7 +33,7 @@ export const scenesPlanSummary = (
     }
     const kinds = [...counts.entries()]
         .sort((a, b) => b[1] - a[1])
-        .map(([kind, n]) => `${kind} ${n}`)
+        .map(([kind, n]) => `${labelKind(kind)} ${n}`)
         .join(' · ');
     return { count: plan.sceneCount, kinds };
 };
