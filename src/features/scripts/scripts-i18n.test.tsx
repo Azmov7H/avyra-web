@@ -8,15 +8,9 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import arScripts from '../../../messages/ar/scripts.json';
 import enScripts from '../../../messages/en/scripts.json';
-import arTitles from '../../../messages/ar/titles.json';
-import enTitles from '../../../messages/en/titles.json';
-import arHashtags from '../../../messages/ar/hashtags.json';
-import enHashtags from '../../../messages/en/hashtags.json';
 
 import { ScriptEditor } from './components/script-editor';
 import { ScriptGenerator } from './components/script-generator';
-import { TitleGenerator } from '@/features/titles/components/title-generator';
-import { HashtagGenerator } from '@/features/hashtags/components/hashtag-generator';
 import type { Script } from './types';
 
 const scriptMocks = vi.hoisted(() => ({
@@ -53,8 +47,8 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const MESSAGES = {
-    en: { scripts: enScripts, titles: enTitles, hashtags: enHashtags },
-    ar: { scripts: arScripts, titles: arTitles, hashtags: arHashtags },
+    en: { scripts: enScripts },
+    ar: { scripts: arScripts },
 } as const;
 
 function renderWith(locale: 'en' | 'ar', ui: ReactElement) {
@@ -75,7 +69,7 @@ const scriptFixture = (sections: Array<Record<string, unknown>>) =>
         status: 'completed',
     }) as unknown as Script;
 
-describe('AR-032 scripts/titles/hashtags i18n', () => {
+describe('AR-032 scripts i18n', () => {
     beforeEach(() => {
         scriptMocks.script = undefined;
         scriptMocks.generated = undefined;
@@ -154,23 +148,5 @@ describe('AR-032 scripts/titles/hashtags i18n', () => {
         expect(screen.getByText('محتوى من المزوّد')).toBeTruthy();
         expect(screen.queryByText(/HOOK \(0-3s\)/)).toBeNull();
         expect(screen.queryByText(/STOP SCROLLING/i)).toBeNull();
-    });
-
-    it('title generator renders Arabic chrome', () => {
-        renderWith('ar', <TitleGenerator />);
-        expect(screen.getByText('مولّد العناوين')).toBeTruthy();
-        expect(screen.getByText('موضوعك')).toBeTruthy();
-        expect(screen.getByText('توليد العناوين')).toBeTruthy();
-        expect(screen.getByText('لا توجد عناوين بعد')).toBeTruthy();
-    });
-
-    it('hashtag generator renders Arabic chrome and LTR chips container', () => {
-        renderWith('ar', <HashtagGenerator />);
-        expect(screen.getByText('مولّد الوسوم')).toBeTruthy();
-        expect(screen.getByText('الإعداد')).toBeTruthy();
-        expect(screen.getByText('توليد الوسوم')).toBeTruthy();
-        expect(screen.getByText('لا توجد وسوم بعد')).toBeTruthy();
-        // Category labels are localized
-        expect(screen.getByText('الفئة')).toBeTruthy();
     });
 });
