@@ -147,6 +147,30 @@ function keyCalls(source, variable) {
         if (key.includes('${')) dynamic.push(key);
         else keys.push(key);
     }
+    // A key chosen by a conditional inside the call: `t(ok ? 'a.b' : 'a.c')`.
+    //
+    // The pattern above needs a quote straight after the parenthesis, so both arms of a ternary
+    // were invisible and the keys read as dead. Only strings that follow a `?` or a `:` inside the
+    // call's own argument are taken, so a string that is merely passed along is not mistaken for
+    // a key.
+    const call = new RegExp(`\\b${variable}(?:\\.rich|\\.has|\\.raw)?\\s*\\(`, 'g');
+    for (const match of source.matchAll(call)) {
+        let depth = 0;
+        let index = match.index + match[0].length - 1;
+        const start = index;
+        for (; index < source.length; index += 1) {
+            if (source[index] === '(') depth += 1;
+            else if (source[index] === ')') {
+                depth -= 1;
+                if (depth === 0) break;
+            }
+        }
+        const argument = source.slice(start, index + 1);
+        if (!argument.includes('?')) continue;
+        for (const arm of argument.matchAll(/[?:]\s*(['"])([A-Za-z0-9_.]+)\1/g)) {
+            keys.push(arm[2]);
+        }
+    }
     return { keys, dynamic };
 }
 
@@ -154,6 +178,8 @@ const problems = [];
 const warnings = [];
 const usage = new Map(); // namespace → Set of used keys
 const dynamicCalls = [];
+/** namespace → the literal prefixes a key can be reached by through a template literal. */
+const dynamicPrefixes = new Map();
 
 for (const file of sourceFiles(SRC_DIR)) {
     const source = readFileSync(file, 'utf8');
@@ -190,6 +216,15 @@ for (const file of sourceFiles(SRC_DIR)) {
         for (const key of dynamic) {
             for (const namespace of namespaces) {
                 dynamicCalls.push({ file: relative(ROOT, file), namespace, key });
+                // The literal part before the substitution is the prefix a key must start with to
+                // be reachable through this call: `render.failureReason.${code}` reaches
+                // `render.failureReason.ANYTHING`. Recorded per namespace so the dead-key rule can
+                // tell "reached dynamically" from "reached by nobody".
+                const prefix = key.slice(0, key.indexOf('${'));
+                if (prefix.includes('.')) {
+                    if (!dynamicPrefixes.has(namespace)) dynamicPrefixes.set(namespace, new Set());
+                    dynamicPrefixes.get(namespace).add(prefix);
+                }
             }
         }
     }
@@ -203,8 +238,16 @@ for (const namespace of namespaces(ROOT_LOCALE)) {
     const catalog = flatten(raw);
     const used = usage.get(namespace) ?? new Set();
 
+    const prefixes = dynamicPrefixes.get(namespace) ?? new Set();
     for (const key of Object.keys(catalog)) {
         if (used.has(key) || marked.has(key)) continue;
+        const prefix = [...prefixes].find((candidate) => key.startsWith(candidate));
+        if (prefix) {
+            warnings.push(
+                `${namespace}.${key} is reached through the dynamic key "${prefix}\${…}" — it cannot be checked statically`
+            );
+            continue;
+        }
         if (dynamicMarked.has(key)) {
             warnings.push(
                 `${namespace}.${key} is only reachable through a dynamic key — list it under "@dynamic"`
