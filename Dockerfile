@@ -31,6 +31,10 @@ FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48
 #   libpam* 1.5.2-6+deb12u3 · libzstd1 1.5.4+dfsg2-5+deb12u1
 #   zlib1g 1:1.2.13.dfsg-1+deb12u1
 #   util-linux family 2.38.1-5+deb12u4 · libc6, libc-bin 2.36-9+deb12u15
+#   passwd, login 1:4.13.1+dfsg1-0+deb12u1 (CVE-2026-150246; the image ships
+#   1:4.13+dfsg1-1+deb12u2, which trivy reports as HIGH)
+#   passwd, login 1:4.13.1+dfsg1-0+deb12u1 (CVE-2026-150246; the image ships
+#   1:4.13+dfsg1-1+deb12u2, which trivy reports as HIGH)
 # Installed by name, not pinned to an exact version: a pin makes the build fail
 # the moment the repository moves on, and this is the same set apt would offer
 # anyway. The apt lists are dropped again so they do not become image content.
@@ -41,6 +45,8 @@ RUN apt-get update \
         util-linux util-linux-extra bsdutils mount \
         libblkid1 libmount1 libsmartcols1 libuuid1 \
         libc6 libc-bin \
+        passwd login \
+        passwd login \
     && rm -rf /var/lib/apt/lists/*
 
 # PNPM_VERSION mirrors packageManager in package.json — the ARG is the visible,
