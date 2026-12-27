@@ -10,8 +10,6 @@ import projects from '../../messages/en/projects.json';
 import advertisements from '../../messages/en/advertisements.json';
 import workspace from '../../messages/en/workspace.json';
 import scripts from '../../messages/en/scripts.json';
-import titles from '../../messages/en/titles.json';
-import hashtags from '../../messages/en/hashtags.json';
 import audio from '../../messages/en/audio.json';
 import thumbnails from '../../messages/en/thumbnails.json';
 import media from '../../messages/en/media.json';
@@ -62,8 +60,6 @@ declare module 'next-intl' {
             advertisements: typeof advertisements;
             workspace: typeof workspace;
             scripts: typeof scripts;
-            titles: typeof titles;
-            hashtags: typeof hashtags;
             audio: typeof audio;
             thumbnails: typeof thumbnails;
             media: typeof media;

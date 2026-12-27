@@ -169,7 +169,7 @@ export interface QuickAction {
 export const QUICK_ACTIONS: QuickAction[] = [
     { id: 'new-project', title: 'New Project', titleKey: 'quickActions.newProject', url: '/projects/new', icon: FolderKanban, shortcutKey: 'p' },
     { id: 'new-script', title: 'New Script', titleKey: 'quickActions.newScript', url: '/projects', icon: FileText, shortcutKey: 's' },
-    { id: 'new-thumbnail', title: 'New Thumbnail', titleKey: 'quickActions.newThumbnail', url: '/thumbnails', icon: Image, shortcutKey: 't' },
+    { id: 'new-thumbnail', title: 'New Thumbnail', titleKey: 'quickActions.newThumbnail', url: '/projects/new', icon: Image, shortcutKey: 't' },
     { id: 'new-planner-event', title: 'New Planner Event', titleKey: 'quickActions.newPlannerEvent', url: '/planner', icon: CalendarDays, shortcutKey: 'e' },
     { id: 'invite-member', title: 'Invite a Member', titleKey: 'quickActions.inviteMember', url: '/team', icon: Users, shortcutKey: 'i' },
 ];

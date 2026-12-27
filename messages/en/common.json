@@ -1,4 +1,10 @@
 {
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you were looking for doesn't exist or has moved. Check the address, or head back to the app.",
+    "dashboard": "Go to dashboard",
+    "home": "Back home"
+  },
     "_a11y": {
     "skipToContent": "Skip to content",
     "searchWorkspace": "Search workspace"

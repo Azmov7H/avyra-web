@@ -2,16 +2,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import arHashtags from '../../../messages/ar/hashtags.json';
-import enHashtags from '../../../messages/en/hashtags.json';
 import arScripts from '../../../messages/ar/scripts.json';
 import enScripts from '../../../messages/en/scripts.json';
-import arTitles from '../../../messages/ar/titles.json';
-import enTitles from '../../../messages/en/titles.json';
 import { hardcodedCopy } from '../../../tests/helpers/hardcoded-copy';
 
 /**
- * AR-032 — script editor + scripts/titles/hashtags generation chrome.
+ * AR-032 — script editor and script generation chrome.
+ *
+ * The titles and hashtags generators were removed with the project-centric
+ * navigation: their routes redirect into the project workspace and nothing
+ * imported the components any more.
  *
  *  1. the SURFACE .tsx files have no English UI copy left in source;
  *  2. the .ts seams carry no stray English literals;
@@ -22,8 +22,6 @@ import { hardcodedCopy } from '../../../tests/helpers/hardcoded-copy';
 const SURFACE = [
     'src/features/scripts/components/script-editor.tsx',
     'src/features/scripts/components/script-generator.tsx',
-    'src/features/titles/components/title-generator.tsx',
-    'src/features/hashtags/components/hashtag-generator.tsx',
 ];
 
 const TS_SEAMS = [
@@ -120,46 +118,6 @@ const FLOOR = {
                 "saved": "Script saved"
             }
         },
-        "titles": {
-            "copied": "Title copied to clipboard",
-            "emptyDescription": "Enter your topic and generate optimized titles.",
-            "emptyTitle": "No Titles Yet",
-            "generate": "Generate Titles",
-            "generating": "Generating...",
-            "outputTitle": "Generated Titles",
-            "pageDescription": "Generate high-CTR titles optimized for your platform.",
-            "pageTitle": "Title Generator",
-            "platform": "Platform",
-            "topicLabel": "Topic / Subject",
-            "topicPlaceholder": "e.g., AI video editing, content strategy, thumbnail design...",
-            "topicSectionTitle": "Your Topic"
-        },
-        "hashtags": {
-            "categories": {
-                "education": "education",
-                "finance": "finance",
-                "fitness": "fitness",
-                "food": "food",
-                "gaming": "gaming",
-                "lifestyle": "lifestyle",
-                "tech": "tech"
-            },
-            "category": "Category",
-            "configureTitle": "Configure",
-            "copiedAll": "All hashtags copied!",
-            "copiedOne": "Hashtag copied!",
-            "copyAll": "Copy All",
-            "copyHashtagAria": "Copy hashtag {tag}",
-            "emptyDescription": "Enter a topic and generate trending hashtags.",
-            "emptyTitle": "No Hashtags Yet",
-            "generate": "Generate Hashtags",
-            "generating": "Generating...",
-            "outputTitle": "Generated Hashtags",
-            "pageDescription": "Generate trending hashtags optimized for maximum reach.",
-            "pageTitle": "Hashtag Generator",
-            "topicLabel": "Topic",
-            "topicPlaceholder": "What's your content about?"
-        }
     } as const;
 
 function leaves(value: unknown, prefix = ''): Record<string, string> {
@@ -185,7 +143,7 @@ function stringLiterals(file: string): string[] {
     return [...source.matchAll(/(['"`])([^'"`\n]{6,})\1/g)].map((match) => match[2]);
 }
 
-describe('AR-032 scripts/titles/hashtags copy', () => {
+describe('AR-032 scripts copy', () => {
     it('the .tsx surface has no English left in the source', () => {
         for (const file of SURFACE) {
             expect(hardcodedCopy(file, { allowed: ALLOWED }), file).toEqual([]);
@@ -209,15 +167,11 @@ describe('AR-032 scripts/titles/hashtags copy', () => {
 
     it('the English catalogs are verbatim the pre-extraction copy', () => {
         expect(enScripts).toEqual(FLOOR.scripts);
-        expect(enTitles).toEqual(FLOOR.titles);
-        expect(enHashtags).toEqual(FLOOR.hashtags);
     });
 
     it('every English key is translated, and nothing is a copy of English', () => {
         const pairs = [
             ['scripts', enScripts, arScripts],
-            ['titles', enTitles, arTitles],
-            ['hashtags', enHashtags, arHashtags],
         ] as const;
         for (const [name, en, ar] of pairs) {
             const enLeaves = leaves(en);
@@ -241,8 +195,6 @@ describe('AR-032 scripts/titles/hashtags copy', () => {
             ].sort();
         const pairs = [
             ['scripts', enScripts, arScripts],
-            ['titles', enTitles, arTitles],
-            ['hashtags', enHashtags, arHashtags],
         ] as const;
         for (const [name, en, ar] of pairs) {
             const arLeaves = leaves(ar);
