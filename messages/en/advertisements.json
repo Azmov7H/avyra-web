@@ -172,7 +172,6 @@
     "validationTitle": "Composition checks",
     "validationIssue": "{message} (scene {sceneId})",
     "voiceMismatch": "The narration language does not match the composition language.",
-    "scriptRequired": "Generate a script for this project first.",
     "loadFailed": "The composition could not be loaded.",
     "retry": "Retry",
     "previewFailed": "The preview could not be loaded.",
@@ -313,7 +312,6 @@
     "retry": "Retry render",
     "retrying": "Retrying…",
     "completed": "Render complete. Download is ready.",
-    "failed": "The render failed: {message}",
     "failureReason": {
       "COMPOSITION_CHANGED": "The scenes changed while this render was waiting, so the worker stopped rather than draw an old plan.",
       "MOTION_COMPOSITION_INVALID": "The stored scene plan could not be read, so nothing was drawn.",
@@ -368,7 +366,6 @@
     "blockedNoPermission": "You can watch this video but not render it. Ask the project owner to run it.",
     "blockedNoComposition": "There is no composition to render yet. Generate the video first, then start the render.",
     "startPending": "The request was sent and is waiting for the server. If the render has not started within a minute, reload the page and try again.",
-    "startError": "The render did not start: {message}",
     "replan": "Re-plan the scenes",
     "replanning": "Planning…",
     "replanHint": "Replaces the current scene plan with a new one from the script. A video already made stays as it is until you render again.",
