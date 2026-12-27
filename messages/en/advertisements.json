@@ -31,7 +31,12 @@
     "composition.sceneKinds.receipt",
     "composition.sceneKinds.terminal",
     "composition.sceneKinds.codeerror",
-    "composition.sceneKinds.noDrawing"
+    "composition.sceneKinds.noDrawing",
+    "composition.layerKinds.background",
+    "composition.layerKinds.image",
+    "composition.layerKinds.text",
+    "composition.layerKinds.shape",
+    "composition.layerKinds.line"
   ],
   "metadata": {
     "title": "Advertisements",
@@ -142,6 +147,13 @@
       "terminal": "terminal",
       "codeerror": "code error",
       "noDrawing": "no drawing"
+    },
+    "layerKinds": {
+      "background": "background",
+      "image": "picture",
+      "text": "text",
+      "shape": "shape",
+      "line": "line"
     },
     "title": "Motion composition",
     "description": "Scenes are generated from the project script and selected imagery. No raw HTML or script is accepted from the model.",
