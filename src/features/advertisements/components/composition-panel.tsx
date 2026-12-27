@@ -101,6 +101,14 @@ interface CompositionPanelProps {
 }
 
 /**
+ * The layer types a composition scene can carry, so only the ones with a word are translated.
+ *
+ * An engine type added later keeps its own name rather than being folded into a word that would be
+ * untrue - the same rule as the plan line's kinds.
+ */
+const LAYER_KIND_KEYS = new Set(['background', 'image', 'text', 'shape', 'line']);
+
+/**
  * The kinds the plan line can name, so a translated label is used only where there is one.
  *
  * The list is the engine's own component kinds plus the two labels the summary invents for a scene
@@ -273,8 +281,19 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                                                 <p dir={scene.direction} className="text-sm text-muted-foreground">
                                                     {scene.intent}
                                                 </p>
+                                                {/* What the scene is made of, in the page's own words.
+                                                    The layer types are the engine's: "background · text ·
+                                                    text" is a description of the composition, not a word
+                                                    anyone reads, so each type is named through the
+                                                    catalogue and an unknown one keeps its own name. */}
                                                 <p className="text-xs text-muted-foreground">
-                                                    {scene.layers.map((layer) => layer.type).join(' · ')}
+                                                    {scene.layers
+                                                        .map((layer) =>
+                                                            LAYER_KIND_KEYS.has(layer.type)
+                                                                ? t(`composition.layerKinds.${layer.type}` as 'composition.layerKinds.text')
+                                                                : layer.type
+                                                        )
+                                                        .join(' · ')}
                                                 </p>
                                                 <SceneImageSource scene={scene} images={detail.images} />
                                                 {canEdit &&
