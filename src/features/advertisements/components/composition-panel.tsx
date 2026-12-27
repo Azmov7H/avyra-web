@@ -100,6 +100,19 @@ interface CompositionPanelProps {
     compact?: boolean;
 }
 
+/**
+ * The kinds the plan line can name, so a translated label is used only where there is one.
+ *
+ * The list is the engine's own component kinds plus the two labels the summary invents for a scene
+ * that carries no drawing and for one whose only content is words. An engine kind added later falls
+ * back to its own name rather than to a translation that would be a guess.
+ */
+const SCENE_KIND_KEYS = new Set([
+    'diagram', 'cta', 'board', 'route', 'scale', 'process', 'figure', 'kinetic', 'term', 'table',
+    'tree', 'code', 'bars', 'stat', 'compare', 'error', 'flow', 'list', 'paper', 'screen',
+    'notification', 'stamp', 'newspaper', 'receipt', 'terminal', 'codeerror', 'noDrawing',
+]);
+
 export function CompositionPanel({ detail, canEdit, compact = false }: CompositionPanelProps) {
     const t = useTranslations('advertisements');
     const locale = useUrlLocale();
@@ -118,7 +131,14 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
     const voiceMismatch = compositionQuery.data?.voiceLanguageMismatch ?? null;
     const canGenerate = canEdit && Boolean(detail.script);
     // A disabled button with no reason leaves the person guessing whether the platform is broken.
-    const scenesPlanLine = scenesPlanSummary(detail.advertisement.scenesPlan);
+    // The kinds are the engine's names, and the page is read in the film's language. A scene is
+    // labelled by the medium that carries it, so the words here are the media: a drawing of what
+    // kind, kinetic type, or no drawing at all. An unknown kind keeps its own name rather than
+    // being folded into a word that would be untrue.
+    const scenesPlanLine = scenesPlanSummary(detail.advertisement.scenesPlan, (kind) => {
+        const key = kind === 'no drawing' ? 'noDrawing' : kind;
+        return SCENE_KIND_KEYS.has(key) ? t(`composition.sceneKinds.${key}` as 'composition.sceneKinds.figure') : kind;
+    });
     const blockedReasonKey = generateBlockedReasonKey({
         canEdit,
         hasScript: Boolean(detail.script),

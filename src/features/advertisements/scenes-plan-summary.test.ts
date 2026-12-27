@@ -34,6 +34,18 @@ describe('scenesPlanSummary', () => {
         expect(line?.kinds).toBe('no drawing 1 · board 1');
     });
 
+    it('names a kind in the words the page uses, and keeps its own name when there are none', () => {
+        // The kinds are the engine's, in English. The page is read in the film's language, so the
+        // caller supplies the words - and a kind the caller has no word for keeps its own name
+        // rather than being folded into a word that would be untrue.
+        const labels: Record<string, string> = { figure: 'شكل', 'no drawing': 'بلا رسم' };
+        const line = scenesPlanSummary(
+            { sceneCount: 3, scenes: [{ components: ['figure'] }, { components: [] }, { components: ['mystery'] }] },
+            (kind) => labels[kind] ?? kind
+        );
+        expect(line?.kinds).toBe('شكل 1 · بلا رسم 1 · mystery 1');
+    });
+
     it('gives a scene one label even when it carries several components', () => {
         // The line that read "16 scenes - kinetic 12 - nothing 8 - figure 2" summed to 22 because
         // every component was counted as if it were a scene.
