@@ -215,11 +215,28 @@ export function useSaveNarrationSpans(id: string) {
     });
 }
 
+/**
+ * A film's plan is written in batches of five, one batch per server call, because a bigger batch is
+ * killed by the function's ceiling before anything is written. The press therefore keeps asking while
+ * the answer says the plan is still being written: one press finishes a film of any length, and every
+ * call stays a bounded batch. Three calls cover the rest of a twenty-nine scene plan from any point.
+ */
+const STILL_WRITING = /still being written/i;
+const MAX_PLAN_CALLS = 3;
+
 export function useGenerateVideo(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');
     return useMutation({
-        mutationFn: (targetDurationSec?: number) => advertisementsService.generate(id, targetDurationSec),
+        mutationFn: async (targetDurationSec?: number) => {
+            let result = await advertisementsService.generate(id, targetDurationSec);
+            for (let call = 1; call < MAX_PLAN_CALLS; call += 1) {
+                const reason = String(result.detail.advertisement.drawFallbackReason ?? '');
+                if (!STILL_WRITING.test(reason)) break;
+                result = await advertisementsService.generate(id, targetDurationSec);
+            }
+            return result;
+        },
         onSuccess: (result) => {
             cacheDetail(queryClient, result.detail);
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.composition(id) });
