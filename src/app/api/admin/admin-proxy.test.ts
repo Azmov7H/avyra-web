@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
-import { GET, POST } from './[...path]/route';
+import { GET, POST, PATCH, PUT, DELETE } from './[...path]/route';
 
 const jsonResponse = (body: string, status = 200) =>
     ({ status, headers: new Headers({ 'content-type': 'application/json' }), text: async () => body }) as unknown as Response;
@@ -69,5 +69,45 @@ describe('the same-origin admin hop', () => {
         const response = await GET(request, params('..', 'users'));
         expect(response.status).toBe(400);
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+    it('forwards PATCH, PUT and DELETE as the same hop', async () => {
+        for (const [method, handler] of [
+            ['PATCH', PATCH],
+            ['PUT', PUT],
+            ['DELETE', DELETE],
+        ] as const) {
+            const fetchMock = vi.fn(async () => jsonResponse('{"success":true,"data":null}', 200));
+            vi.stubGlobal('fetch', fetchMock);
+            const request = new NextRequest('https://avyra-an.vercel.app/api/admin/credits/42', {
+                method,
+                body: method === 'DELETE' ? undefined : JSON.stringify({ reason: 'x' }),
+                headers: { cookie: 'session=abc123', 'content-type': 'application/json' },
+            });
+
+            const response = await handler(request, params('credits', '42'));
+
+            expect(response.status).toBe(200);
+            const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+            expect(url).toContain('/api/v1/admin/credits/42');
+            expect(init.method).toBe(method);
+            if (method !== 'DELETE') expect(init.body).toBe(JSON.stringify({ reason: 'x' }));
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('answers 502 when the admin API cannot be reached', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => {
+                throw new Error('ECONNREFUSED');
+            })
+        );
+        const request = new NextRequest('https://avyra-an.vercel.app/api/admin/users', {});
+
+        const response = await GET(request, params('users'));
+        const body = await response.json();
+
+        expect(response.status).toBe(502);
+        expect(body.error.code).toBe('UPSTREAM_UNAVAILABLE');
     });
 });
