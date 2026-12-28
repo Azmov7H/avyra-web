@@ -486,7 +486,11 @@ export function RenderPanel({
                         {job.status === 'failed' ? (
                             <div className="space-y-3">
                                 <Alert variant="destructive">
-                                    <AlertTitle>{t(renderFailureReasonKey(job.error?.code))}</AlertTitle>
+                                    {/* The guard's own words first. A refusal is the one thing a person can
+                                        act on, and it was buried as small technical detail under a generic
+                                        title: two failed jobs today showed "فشل التصيير" and kept "1 scene(s)
+                                        paint words and nothing else: 126.91s" out of sight. */}
+                                    <AlertTitle>{job.error?.message || t(renderFailureReasonKey(job.error?.code))}</AlertTitle>
                                     <AlertDescription>
                                         <p>{t(renderFailureActionKey(job.error?.code))}</p>
                                         <p className="mt-1 text-xs opacity-80">
