@@ -201,7 +201,15 @@ export const advertisementsService = {
         const response = await apiClient.post<ApiEnvelope<GenerateVideoResult>>(
             `/advertisements/${id}/video/generate`,
             targetDurationSec ? { targetDurationSec } : {},
-            { headers: { 'Idempotency-Key': idempotencyKey('ads-generate') } }
+            {
+                headers: { 'Idempotency-Key': idempotencyKey('ads-generate') },
+                // This route plans the remaining scenes before it composes, and a plan made in slices
+                // takes minutes. The 30s default aborted the call while the server was still planning,
+                // and the abort takes the function down with it: the press on the Zodiac film on 28 Dec
+                // claimed the plan, then wrote nothing at all, so the ad kept the plan it had and the
+                // button looked like it had done nothing. The server allows 300s; wait for it.
+                timeout: 300_000,
+            }
         );
         return unwrap(response.data, null as unknown as GenerateVideoResult);
     },
